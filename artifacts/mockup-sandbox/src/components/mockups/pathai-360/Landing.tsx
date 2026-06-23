@@ -4,7 +4,17 @@ function navigate(page: 'Landing' | 'Assessment' | 'Results') {
   window.location.href = window.location.href.replace(/\/pathai-360\/[^?#]+/, `/pathai-360/${page}`);
 }
 
-const NAV_LINKS = ['Features', 'Careers', 'Universities', 'Scholarships', 'Pricing'];
+const NAV_LINKS = [
+  { label: 'Features',     anchor: 'features'     },
+  { label: 'Careers',      anchor: 'careers'      },
+  { label: 'Universities', anchor: 'universities' },
+  { label: 'Scholarships', anchor: 'scholarships' },
+  { label: 'Pricing',      anchor: 'pricing'      },
+];
+
+function scrollTo(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
 const STATS = [
   { value: '85K+',  label: 'Pakistani students guided', color: 'var(--green)'  },
