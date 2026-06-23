@@ -1,5 +1,9 @@
 import './_group.css';
 
+function navigate(page: 'Landing' | 'Assessment' | 'Results') {
+  window.location.href = window.location.href.replace(/\/pathai-360\/[^?#]+/, `/pathai-360/${page}`);
+}
+
 const NAV_LINKS = ['Features', 'Careers', 'Universities', 'Scholarships', 'Pricing'];
 
 const STATS = [
@@ -73,7 +77,7 @@ export function Landing() {
 
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           <button className="btn-ghost">Sign in</button>
-          <button className="btn-primary" style={{ padding: '9px 22px', fontSize: 13 }}>Start Free →</button>
+          <button className="btn-primary" onClick={() => navigate('Assessment')} style={{ padding: '9px 22px', fontSize: 13 }}>Start Free →</button>
         </div>
       </nav>
 
@@ -105,10 +109,10 @@ export function Landing() {
         </p>
 
         <div style={{ display: 'flex', gap: 14, justifyContent: 'center', marginBottom: 20, flexWrap: 'wrap' }}>
-          <button className="btn-primary" style={{ fontSize: 15, padding: '14px 36px' }}>
+          <button className="btn-primary" onClick={() => navigate('Assessment')} style={{ fontSize: 15, padding: '14px 36px' }}>
             Start Free Assessment →
           </button>
-          <button className="btn-outline" style={{ fontSize: 15, padding: '14px 36px' }}>
+          <button className="btn-outline" onClick={() => navigate('Results')} style={{ fontSize: 15, padding: '14px 36px' }}>
             View Sample Report
           </button>
         </div>
@@ -271,7 +275,7 @@ export function Landing() {
                 </div>
               ))}
             </div>
-            <button className="btn-primary" style={{ width: '100%', justifyContent: 'center' }}>Next Question →</button>
+            <button className="btn-primary" onClick={() => navigate('Assessment')} style={{ width: '100%', justifyContent: 'center' }}>Start Assessment →</button>
           </div>
         </div>
       </section>
@@ -323,7 +327,7 @@ export function Landing() {
           <p style={{ color: 'var(--txt2)', marginBottom: 32, fontSize: 15, lineHeight: 1.7 }}>
             Join 85,000+ Pakistani students who discovered their ideal career path with PathAI 360.
           </p>
-          <button className="btn-primary" style={{ fontSize: 16, padding: '14px 44px' }}>
+          <button className="btn-primary" onClick={() => navigate('Assessment')} style={{ fontSize: 16, padding: '14px 44px' }}>
             Start Your Free Assessment →
           </button>
           <p style={{ marginTop: 16, fontSize: 12, color: 'var(--txt3)' }}>

@@ -73,6 +73,9 @@ export function Assessment() {
   function goTo(i: number) {
     setCurrentQ(i); setSelected(confirmed[i]); setShowHint(false); setHovered(null);
   }
+  function navigate(page: 'Landing' | 'Assessment' | 'Results') {
+    window.location.href = window.location.href.replace(/\/pathai-360\/[^?#]+/, `/pathai-360/${page}`);
+  }
   function handleNext() {
     if (!canProceed) return;
     if (!isConfirmed && selected !== null) {
@@ -80,9 +83,10 @@ export function Assessment() {
     }
     setSelected(null); setShowHint(false); setHovered(null);
     if (currentQ < QUESTIONS.length - 1) setCurrentQ(q => q + 1);
+    else navigate('Results');
   }
   function handlePrev() {
-    if (currentQ === 0) return;
+    if (currentQ === 0) { navigate('Landing'); return; }
     goTo(currentQ - 1);
   }
 
@@ -126,7 +130,7 @@ export function Assessment() {
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         boxShadow: 'var(--shadow-sm)',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }} onClick={() => navigate('Landing')}>
           <div style={{ width: 30, height: 30, borderRadius: 8, background: 'linear-gradient(135deg,#00b963,#0ea5e9)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 900, color: '#fff' }}>P</div>
           <span className="pa-heading" style={{ fontSize: 15, fontWeight: 800, color: 'var(--txt1)' }}>PathAI <span style={{ color: 'var(--green)' }}>360</span></span>
           <span style={{ color: 'var(--border-med)', margin: '0 4px' }}>›</span>

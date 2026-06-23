@@ -1,5 +1,9 @@
 import './_group.css';
 
+function navigate(page: 'Landing' | 'Assessment' | 'Results') {
+  window.location.href = window.location.href.replace(/\/pathai-360\/[^?#]+/, `/pathai-360/${page}`);
+}
+
 const DNA_AXES  = ['Analytical','Creative','Technical','Leadership','Social','Entrepreneurial','Artistic','Scientific'];
 const DNA_SCORES = [88, 72, 91, 65, 58, 74, 45, 84];
 
@@ -76,7 +80,7 @@ export function Results() {
         height:56, padding:'0 28px', boxShadow:'var(--shadow-sm)',
         display:'flex', alignItems:'center', justifyContent:'space-between',
       }}>
-        <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+        <div style={{ display:'flex', alignItems:'center', gap:8, cursor:'pointer' }} onClick={() => navigate('Landing')}>
           <div style={{ width:28,height:28,borderRadius:7,background:'linear-gradient(135deg,#00b963,#0ea5e9)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:900,color:'#fff' }}>P</div>
           <span className="pa-heading" style={{fontSize:15,fontWeight:800,color:'var(--txt1)'}}>PathAI <span style={{color:'var(--green)'}}>360</span></span>
           <span style={{color:'var(--border-med)',margin:'0 4px'}}>›</span>
@@ -328,8 +332,8 @@ export function Results() {
             <p style={{fontSize:14,color:'var(--txt2)'}}>Connect with AI Mentor · Book university counseling · Apply for HEC scholarship</p>
           </div>
           <div style={{display:'flex',gap:10,flexShrink:0}}>
-            <button className="btn-outline" style={{fontSize:13,padding:'10px 20px'}}>Talk to AI Mentor 🤖</button>
-            <button className="btn-primary"  style={{fontSize:13,padding:'10px 20px'}}>Create Learning Plan →</button>
+            <button className="btn-outline" onClick={() => navigate('Assessment')} style={{fontSize:13,padding:'10px 20px'}}>Talk to AI Mentor 🤖</button>
+            <button className="btn-primary" onClick={() => navigate('Landing')} style={{fontSize:13,padding:'10px 20px'}}>Start New Assessment →</button>
           </div>
         </div>
 
