@@ -3,20 +3,21 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: PathAI 360 API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: assessment
+    description: Assessment and career matching
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +25,185 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /questions:
+    get:
+      operationId: getQuestions
+      tags: [assessment]
+      summary: Get all assessment questions
+      responses:
+        "200":
+          description: List of questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Question"
+
+  /assessment:
+    post:
+      operationId: submitAssessment
+      tags: [assessment]
+      summary: Submit answers and get career matches
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssessmentInput"
+      responses:
+        "200":
+          description: Career match results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssessmentResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /assessment/{sessionId}:
+    get:
+      operationId: getAssessmentResult
+      tags: [assessment]
+      summary: Retrieve a saved assessment result
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Saved result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssessmentResult"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    QuestionOption:
+      type: object
+      required: [id, text]
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+
+    Question:
+      type: object
+      required: [id, text, category, options]
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+        category:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionOption"
+
+    AnswerInput:
+      type: object
+      required: [questionId, optionId]
+      properties:
+        questionId:
+          type: string
+        optionId:
+          type: string
+
+    AssessmentInput:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnswerInput"
+
+    RadarProfile:
+      type: object
+      required: [analytical, technical, social, creative, business, scientific]
+      properties:
+        analytical:
+          type: integer
+        technical:
+          type: integer
+        social:
+          type: integer
+        creative:
+          type: integer
+        business:
+          type: integer
+        scientific:
+          type: integer
+
+    CareerMatch:
+      type: object
+      required: [rank, career, category, matchScore, matchLabel, salaryRange, description, universities]
+      properties:
+        rank:
+          type: integer
+        career:
+          type: string
+        category:
+          type: string
+        matchScore:
+          type: integer
+        matchLabel:
+          type: string
+        salaryRange:
+          type: string
+        description:
+          type: string
+        universities:
+          type: array
+          items:
+            type: string
+
+    AssessmentResult:
+      type: object
+      required: [sessionId, radarProfile, careerMatches, completedAt, personalityType]
+      properties:
+        sessionId:
+          type: string
+        personalityType:
+          type: string
+        personalityLabel:
+          type: string
+        radarProfile:
+          $ref: "#/components/schemas/RadarProfile"
+        careerMatches:
+          type: array
+          items:
+            $ref: "#/components/schemas/CareerMatch"
+        completedAt:
+          type: string

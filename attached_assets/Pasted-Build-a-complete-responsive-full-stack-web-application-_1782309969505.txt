@@ -1,0 +1,32 @@
+Build a complete, responsive full-stack web application named "PathAI 360" based on the attached UI designs. 
+
+### Tech Stack Architecture:
+- Frontend: Responsive Mobile-first HTML5, CSS3 (using a clean modern framework like Tailwind CSS or custom CSS matching the sleek green/white theme), and Vanilla JavaScript.
+- Backend APIs: Python (using FastAPI or Flask) to handle the AI logic, career recommendations, and data processing.
+- Node.js Layer: Use Node.js/Express as the main web server to serve the frontend, handle user authentication, and orchestrate API requests if necessary, OR seamlessly integrate the Python backend as the core API provider.
+- Database: SQLite or PostgreSQL. Ensure full database migration/initialization script is included for users, profiles, quiz responses, and career paths.
+
+### Screen-by-Screen Implementation:
+
+1. Screen 1: Landing Page ("PathAI 360 - Landing Page")
+- Header navigation with smooth scrolling (`behavior: 'smooth'`) to sections: Universities, Scholarships, Pricing.
+- Clean hero section: "Find Your Perfect Career with AI Intelligence".
+- Call-to-action (CTA) buttons: "Start Assessment" (links to Screen 2) and "Free to start".
+- Include the stylized category tags/buttons below the hero section as shown in the UI.
+
+2. Screen 2: Assessment Panel ("PathAI 360 - Assessment Form")
+- Left sidebar navigation tracking user progress.
+- Central card displaying multiple-choice assessment questions (e.g., career, aptitude, and personality questions).
+- Bottom navigation footer with a "Next Question" button.
+- Clean, accessible input radio buttons for options.
+
+3. Screen 3: Results Dashboard ("PathAI 360 - Results Dashboard")
+- Display a comprehensive "Career Intelligence Report".
+- Left side: A visual Radar/Spider Chart showing the user's skill profile breakdown.
+- Right side: Top career matches categorized by percentage match (e.g., Data Science, Software Engineering, Cyber Security) along with a match confidence indicator (e.g., 94/100, High/Low).
+- Dynamic navigation links or toggle tabs for deeper analysis.
+
+### Core Technical Requirements:
+- Mobile-First UI: Ensure all components, cards, sidebars, and data charts fluidly scale down to mobile screens using a responsive grid and collapsible mobile navigation drawer.
+- Data Flow: The assessment answers must be sent via a JSON POST request to the Python API, which processes the answers and returns the structured career match data to be rendered on the dashboard.
+- Database Persistence: Store user accounts, complete test logs, and generated results securely. Ensure the database schemas are fully realized.
