@@ -81,7 +81,7 @@ export function Landing() {
 
         <div style={{ display: 'flex', gap: 8 }}>
           {NAV_LINKS.map(l => (
-            <button key={l} className="btn-ghost" style={{ fontSize: 13 }}>{l}</button>
+            <button key={l.label} onClick={() => scrollTo(l.anchor)} className="btn-ghost" style={{ fontSize: 13 }}>{l.label}</button>
           ))}
         </div>
 
@@ -158,7 +158,7 @@ export function Landing() {
       </section>
 
       {/* ── Features ── */}
-      <section style={{ padding: '80px 48px', maxWidth: 1160, margin: '0 auto' }}>
+      <section id="features" style={{ padding: '80px 48px', maxWidth: 1160, margin: '0 auto' }}>
         <div style={{ textAlign: 'center', marginBottom: 52 }}>
           <span className="tag tag-cyan" style={{ marginBottom: 14, display: 'inline-flex' }}>Everything in one platform</span>
           <h2 className="pa-heading" style={{ fontSize: 36, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--txt1)' }}>
@@ -185,7 +185,7 @@ export function Landing() {
       </section>
 
       {/* ── How it works ── */}
-      <section style={{ background: 'var(--surface)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)', padding: '72px 48px' }}>
+      <section id="universities" style={{ background: 'var(--surface)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)', padding: '72px 48px' }}>
         <div style={{ maxWidth: 1000, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 48 }}>
             <span className="tag tag-purple" style={{ marginBottom: 14, display: 'inline-flex' }}>Simple process</span>
@@ -216,7 +216,7 @@ export function Landing() {
       </section>
 
       {/* ── Assessment preview ── */}
-      <section style={{ padding: '80px 48px', maxWidth: 1100, margin: '0 auto' }}>
+      <section id="careers" style={{ padding: '80px 48px', maxWidth: 1100, margin: '0 auto' }}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 56, alignItems: 'center' }}>
           <div>
             <span className="tag tag-green" style={{ marginBottom: 16, display: 'inline-flex' }}>6 modules included</span>
@@ -291,7 +291,7 @@ export function Landing() {
       </section>
 
       {/* ── Testimonials ── */}
-      <section style={{ background: 'var(--surface)', borderTop: '1px solid var(--border)', padding: '72px 48px' }}>
+      <section id="scholarships" style={{ background: 'var(--surface)', borderTop: '1px solid var(--border)', padding: '72px 48px' }}>
         <div style={{ maxWidth: 1060, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 44 }}>
             <span className="tag tag-green" style={{ marginBottom: 14, display: 'inline-flex' }}>Real Pakistani students</span>
@@ -323,7 +323,7 @@ export function Landing() {
       </section>
 
       {/* ── CTA ── */}
-      <section style={{ padding: '72px 48px' }}>
+      <section id="pricing" style={{ padding: '72px 48px' }}>
         <div style={{
           maxWidth: 760, margin: '0 auto', textAlign: 'center',
           background: 'linear-gradient(135deg, #e8faf2, #f0f9ff)',
