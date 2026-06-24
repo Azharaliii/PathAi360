@@ -8,10 +8,22 @@
 import type { CareerMatch } from './careerMatch';
 import type { RadarProfile } from './radarProfile';
 
+export interface MbtiScores {
+  eScore: number;
+  iScore: number;
+  sScore: number;
+  nScore: number;
+  tScore: number;
+  fScore: number;
+  jScore: number;
+  pScore: number;
+}
+
 export interface AssessmentResult {
   sessionId: string;
   personalityType: string;
   personalityLabel?: string;
+  mbtiScores?: MbtiScores;
   radarProfile: RadarProfile;
   careerMatches: CareerMatch[];
   completedAt: string;

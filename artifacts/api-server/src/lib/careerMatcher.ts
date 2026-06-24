@@ -197,10 +197,22 @@ function getMbtiType(mbti: MbtiScores): { type: string; label: string } {
   return { type, label: labels[type] ?? "The Explorer" };
 }
 
+export interface MbtiDimension {
+  eScore: number;
+  iScore: number;
+  sScore: number;
+  nScore: number;
+  tScore: number;
+  fScore: number;
+  jScore: number;
+  pScore: number;
+}
+
 export interface AssessmentResult {
   sessionId: string;
   personalityType: string;
   personalityLabel: string;
+  mbtiScores: MbtiDimension;
   radarProfile: TraitScores;
   careerMatches: Array<{
     rank: number;
@@ -256,10 +268,25 @@ export function computeResults(sessionId: string, answers: AnswerInput[]): Asses
     matchLabel: c.matchScore >= 85 ? "Excellent Match" : c.matchScore >= 70 ? "Strong Match" : c.matchScore >= 55 ? "Good Match" : "Possible Match",
   }));
 
+  const totalEI = mbti.E + mbti.I || 1;
+  const totalSN = mbti.S + mbti.N || 1;
+  const totalTF = mbti.T + mbti.F || 1;
+  const totalJP = mbti.J + mbti.P || 1;
+
   return {
     sessionId,
     personalityType: type,
     personalityLabel: label,
+    mbtiScores: {
+      eScore: Math.round((mbti.E / totalEI) * 100),
+      iScore: Math.round((mbti.I / totalEI) * 100),
+      sScore: Math.round((mbti.S / totalSN) * 100),
+      nScore: Math.round((mbti.N / totalSN) * 100),
+      tScore: Math.round((mbti.T / totalTF) * 100),
+      fScore: Math.round((mbti.F / totalTF) * 100),
+      jScore: Math.round((mbti.J / totalJP) * 100),
+      pScore: Math.round((mbti.P / totalJP) * 100),
+    },
     radarProfile: normalized,
     careerMatches: ranked,
     completedAt: new Date().toISOString(),

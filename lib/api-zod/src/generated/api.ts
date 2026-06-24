@@ -41,19 +41,18 @@ export const SubmitAssessmentBody = zod.object({
 }))
 })
 
-export const SubmitAssessmentResponse = zod.object({
-  "sessionId": zod.string(),
-  "personalityType": zod.string(),
-  "personalityLabel": zod.string().optional(),
-  "radarProfile": zod.object({
-  "analytical": zod.number(),
-  "technical": zod.number(),
-  "social": zod.number(),
-  "creative": zod.number(),
-  "business": zod.number(),
-  "scientific": zod.number()
-}),
-  "careerMatches": zod.array(zod.object({
+const MbtiScoresSchema = zod.object({
+  "eScore": zod.number(),
+  "iScore": zod.number(),
+  "sScore": zod.number(),
+  "nScore": zod.number(),
+  "tScore": zod.number(),
+  "fScore": zod.number(),
+  "jScore": zod.number(),
+  "pScore": zod.number(),
+})
+
+const CareerMatchSchema = zod.object({
   "rank": zod.number(),
   "career": zod.string(),
   "category": zod.string(),
@@ -62,7 +61,24 @@ export const SubmitAssessmentResponse = zod.object({
   "salaryRange": zod.string(),
   "description": zod.string(),
   "universities": zod.array(zod.string())
-})),
+})
+
+const RadarProfileSchema = zod.object({
+  "analytical": zod.number(),
+  "technical": zod.number(),
+  "social": zod.number(),
+  "creative": zod.number(),
+  "business": zod.number(),
+  "scientific": zod.number()
+})
+
+export const SubmitAssessmentResponse = zod.object({
+  "sessionId": zod.string(),
+  "personalityType": zod.string(),
+  "personalityLabel": zod.string().optional(),
+  "mbtiScores": MbtiScoresSchema,
+  "radarProfile": RadarProfileSchema,
+  "careerMatches": zod.array(CareerMatchSchema),
   "completedAt": zod.string()
 })
 
@@ -78,24 +94,9 @@ export const GetAssessmentResultResponse = zod.object({
   "sessionId": zod.string(),
   "personalityType": zod.string(),
   "personalityLabel": zod.string().optional(),
-  "radarProfile": zod.object({
-  "analytical": zod.number(),
-  "technical": zod.number(),
-  "social": zod.number(),
-  "creative": zod.number(),
-  "business": zod.number(),
-  "scientific": zod.number()
-}),
-  "careerMatches": zod.array(zod.object({
-  "rank": zod.number(),
-  "career": zod.string(),
-  "category": zod.string(),
-  "matchScore": zod.number(),
-  "matchLabel": zod.string(),
-  "salaryRange": zod.string(),
-  "description": zod.string(),
-  "universities": zod.array(zod.string())
-})),
+  "mbtiScores": MbtiScoresSchema.optional(),
+  "radarProfile": RadarProfileSchema,
+  "careerMatches": zod.array(CareerMatchSchema),
   "completedAt": zod.string()
 })
 

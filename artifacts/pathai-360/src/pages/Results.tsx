@@ -2,15 +2,39 @@ import { useParams, Link } from "wouter";
 import { useGetAssessmentResult } from "@workspace/api-client-react";
 import { getGetAssessmentResultQueryKey } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
-import { Loader2, ArrowLeft, Download, Share, Briefcase, GraduationCap, Building2, TrendingUp, ShieldCheck } from "lucide-react";
 import {
-  Radar,
-  RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
-  ResponsiveContainer,
-  PolarRadiusAxis,
+  Loader2, ArrowLeft, Download, Share, GraduationCap,
+  TrendingUp, ShieldCheck, Star, BookOpen, Building2,
+  Lightbulb, Zap, Users, Brain, Rocket, Award,
+} from "lucide-react";
+import {
+  Radar, RadarChart, PolarGrid, PolarAngleAxis,
+  ResponsiveContainer, PolarRadiusAxis,
 } from "recharts";
+
+const MBTI_INFO: Record<string, {
+  description: string;
+  strengths: string[];
+  careers: string[];
+  color: string;
+}> = {
+  INTJ: { description: "Strategic, independent, and relentlessly driven. You see the world as a system to be understood and optimised. You thrive in complex, long-term problem solving and have a rare ability to turn abstract ideas into real plans.", strengths: ["Long-range planning", "Independent thinking", "Systems design", "Strategic vision"], careers: ["Software Architect", "Data Scientist", "Research Scientist", "Management Consultant"], color: "from-violet-600 to-indigo-700" },
+  INTP: { description: "Curious, analytical, and endlessly questioning. You love deep intellectual exploration and finding the underlying logic in everything. You are often the most inventive thinker in the room.", strengths: ["Analytical depth", "Creative problem solving", "Logical reasoning", "Original ideas"], careers: ["AI Engineer", "Data Scientist", "Research Scientist", "Software Engineer"], color: "from-blue-600 to-cyan-700" },
+  ENTJ: { description: "Bold, decisive, and a natural commander. You see inefficiency as a problem and immediately plan how to fix it. Leadership and challenge energise you.", strengths: ["Strategic leadership", "Decision making", "Goal orientation", "Confidence"], careers: ["Management Consultant", "Investment Banker", "Entrepreneur", "CEO"], color: "from-red-600 to-orange-600" },
+  ENTP: { description: "Quick-witted, inventive, and energised by debate. You love challenging the status quo and find creative solutions by combining ideas others overlook.", strengths: ["Innovative thinking", "Debate & persuasion", "Entrepreneurialism", "Adaptability"], careers: ["Entrepreneur", "Management Consultant", "UX Designer", "Policy Advisor"], color: "from-orange-500 to-amber-600" },
+  INFJ: { description: "Insightful, principled, and quietly determined. You combine deep empathy with big-picture thinking and are driven by a strong sense of meaning and purpose.", strengths: ["Empathy & insight", "Long-term vision", "Writing & communication", "Principled leadership"], careers: ["Policy Advisor", "Research Scientist", "Psychologist", "Social Entrepreneur"], color: "from-teal-600 to-emerald-700" },
+  INFP: { description: "Idealistic, empathetic, and deeply values-driven. You seek meaning in everything you do and are motivated by helping others and expressing yourself creatively.", strengths: ["Deep empathy", "Creative writing", "Values alignment", "Open-mindedness"], careers: ["UX Designer", "Social Worker", "Writer", "Policy Advisor"], color: "from-emerald-500 to-teal-600" },
+  ENFJ: { description: "Charismatic, inspiring, and deeply invested in people's growth. You naturally bring others together around a shared vision and lead with warmth and authority.", strengths: ["Inspiring leadership", "Communication", "Teambuilding", "Social intelligence"], careers: ["Management Consultant", "Policy Advisor", "Educator", "Non-profit Leader"], color: "from-green-600 to-emerald-700" },
+  ENFP: { description: "Enthusiastic, imaginative, and always chasing new possibilities. You light up rooms, connect ideas across domains, and inspire people with your energy.", strengths: ["Creativity & vision", "People skills", "Adaptability", "Enthusiasm"], careers: ["Entrepreneur", "UX Designer", "Marketing Strategist", "Social Entrepreneur"], color: "from-yellow-500 to-orange-500" },
+  ISTJ: { description: "Dependable, methodical, and thorough. You take your responsibilities seriously and are known for getting things done right the first time — every time.", strengths: ["Reliability", "Attention to detail", "Process management", "Integrity"], careers: ["Chartered Accountant", "Civil Engineer", "Software Engineer", "Cybersecurity Analyst"], color: "from-slate-600 to-blue-700" },
+  ISFJ: { description: "Caring, practical, and committed to supporting others. You are the backbone of any team — quiet but indispensable, with a memory for detail that amazes everyone.", strengths: ["Supportive teamwork", "Memory for detail", "Patient dedication", "Empathy"], careers: ["MBBS Doctor", "Biomedical Engineer", "Education", "Public Service"], color: "from-pink-500 to-rose-600" },
+  ESTJ: { description: "Organised, assertive, and a natural executor. You are direct, energetic, and excel at running projects, teams, and systems efficiently.", strengths: ["Organisational leadership", "Decisiveness", "Reliability", "Execution"], careers: ["Investment Banker", "Management Consultant", "Civil Engineer", "Chartered Accountant"], color: "from-blue-700 to-indigo-800" },
+  ESFJ: { description: "Warm, conscientious, and highly attuned to others' needs. You build strong relationships and take great pride in being helpful and dependable.", strengths: ["Interpersonal warmth", "Teamwork", "Loyalty", "Community building"], careers: ["MBBS Doctor", "Policy Advisor", "Public Relations", "Educator"], color: "from-rose-500 to-pink-600" },
+  ISTP: { description: "Hands-on, practical, and quietly confident. You master tools and systems through direct experience, and you can troubleshoot almost anything.", strengths: ["Technical mastery", "Crisis management", "Logical analysis", "Resourcefulness"], careers: ["Software Engineer", "Cybersecurity Analyst", "Civil Engineer", "Environmental Engineer"], color: "from-zinc-600 to-slate-700" },
+  ISFP: { description: "Artistic, sensitive, and highly attuned to aesthetics. You live in the moment, lead with your values, and create beauty in everything you make.", strengths: ["Artistic vision", "Empathy", "Adaptability", "Hands-on creativity"], careers: ["UX / Product Designer", "Biomedical Engineer", "Environmental Engineer", "Creative Tech"], color: "from-violet-500 to-purple-700" },
+  ESTP: { description: "Energetic, pragmatic, and action-oriented. You are the ultimate problem solver in the moment — bold, persuasive, and always ready to seize an opportunity.", strengths: ["Risk-taking", "Persuasion", "Real-world problem solving", "Adaptability"], careers: ["Entrepreneur", "Investment Banker", "Sales Leader", "Management Consultant"], color: "from-red-500 to-rose-600" },
+  ESFP: { description: "Spontaneous, energetic, and the life of any team. You thrive in people-centred, fast-paced environments and have a natural gift for performance and connection.", strengths: ["People connection", "Enthusiasm", "Improvisation", "Teamwork"], careers: ["Entrepreneur", "UX Designer", "Public Relations", "Healthcare"], color: "from-amber-500 to-yellow-600" },
+};
 
 export default function Results() {
   const params = useParams();
@@ -37,233 +61,319 @@ export default function Results() {
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6 text-center">
         <h2 className="text-2xl font-bold mb-2">Report Not Found</h2>
         <p className="text-muted-foreground mb-6">We couldn't find the assessment result you're looking for.</p>
-        <Link href="/">
-          <Button>Return Home</Button>
-        </Link>
+        <Link href="/"><Button>Return Home</Button></Link>
       </div>
     );
   }
 
+  const mbtiInfo = MBTI_INFO[result.personalityType] ?? {
+    description: "A unique, balanced profile. You adapt well across different environments and draw from a wide range of strengths.",
+    strengths: ["Adaptability", "Balance", "Versatility"],
+    careers: [],
+    color: "from-emerald-600 to-teal-700",
+  };
+
   const radarData = [
-    { subject: 'Analytical', score: result.radarProfile.analytical },
-    { subject: 'Technical', score: result.radarProfile.technical },
-    { subject: 'Social', score: result.radarProfile.social },
-    { subject: 'Creative', score: result.radarProfile.creative },
-    { subject: 'Business', score: result.radarProfile.business },
-    { subject: 'Scientific', score: result.radarProfile.scientific },
+    { subject: "Analytical", score: result.radarProfile.analytical },
+    { subject: "Technical", score: result.radarProfile.technical },
+    { subject: "Social", score: result.radarProfile.social },
+    { subject: "Creative", score: result.radarProfile.creative },
+    { subject: "Business", score: result.radarProfile.business },
+    { subject: "Scientific", score: result.radarProfile.scientific },
   ];
 
+  const mbti = result.mbtiScores;
+
+  const dimensions = mbti ? [
+    { left: "Extrovert", leftPct: mbti.eScore, right: "Introvert", rightPct: mbti.iScore, leftCode: "E", rightCode: "I", dominant: mbti.eScore >= mbti.iScore ? "E" : "I" },
+    { left: "Sensing", leftPct: mbti.sScore, right: "Intuitive", rightPct: mbti.nScore, leftCode: "S", rightCode: "N", dominant: mbti.sScore >= mbti.nScore ? "S" : "N" },
+    { left: "Thinking", leftPct: mbti.tScore, right: "Feeling", rightPct: mbti.fScore, leftCode: "T", rightCode: "F", dominant: mbti.tScore >= mbti.fScore ? "T" : "F" },
+    { left: "Judging", leftPct: mbti.jScore, right: "Perceiving", rightPct: mbti.pScore, leftCode: "J", rightCode: "P", dominant: mbti.jScore >= mbti.pScore ? "J" : "P" },
+  ] : [];
+
+  const topTrait = [...radarData].sort((a, b) => b.score - a.score)[0];
+
   return (
-    <div className="min-h-screen bg-muted/30 pb-20">
+    <div className="min-h-screen bg-slate-50/50 pb-20">
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-card border-b border-border h-16 px-6 flex items-center justify-between shadow-sm">
+      <header className="sticky top-0 z-50 bg-white border-b border-slate-200 h-16 px-6 flex items-center justify-between shadow-sm">
         <Link href="/" className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-cyan-500 flex items-center justify-center text-white font-black text-xs">P</div>
-          <span className="font-extrabold text-sm hidden sm:inline">PathAI <span className="text-primary">360</span></span>
-          <span className="text-muted-foreground mx-1">&rsaquo;</span>
-          <span className="text-sm text-muted-foreground font-medium">Career Intelligence Report</span>
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black text-xs">P</div>
+          <span className="font-extrabold text-sm hidden sm:inline">PathAI <span className="text-emerald-600">360</span></span>
+          <span className="text-slate-400 mx-1">›</span>
+          <span className="text-sm text-slate-500 font-medium">Career Intelligence Report</span>
         </Link>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="hidden sm:flex gap-2">
-            <Share className="w-4 h-4" /> Share
+          <Button variant="outline" size="sm" className="hidden sm:flex gap-2 text-xs">
+            <Share className="w-3.5 h-3.5" /> Share
           </Button>
-          <Button size="sm" className="gap-2 shadow-sm">
-            <Download className="w-4 h-4" /> Download PDF
+          <Button size="sm" className="gap-2 text-xs bg-emerald-600 hover:bg-emerald-700">
+            <Download className="w-3.5 h-3.5" /> Save PDF
           </Button>
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 space-y-6">
-        {/* Hero Result Banner */}
-        <div className="bg-gradient-to-br from-primary/10 via-cyan-500/10 to-purple-500/10 border border-primary/20 rounded-3xl p-6 md:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 shadow-sm relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
-          
-          <div className="flex items-center gap-6 relative z-10">
-            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary/20 to-cyan-500/20 border-2 border-primary/30 flex items-center justify-center text-primary shrink-0">
-              <BrainCircuit className="w-10 h-10" />
-            </div>
-            <div>
-              <div className="flex flex-wrap gap-2 mb-3">
-                <span className="px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-bold uppercase tracking-wider">{result.personalityType}</span>
-                {result.personalityLabel && (
-                  <span className="px-3 py-1 bg-cyan-500/10 text-cyan-600 border border-cyan-500/20 rounded-full text-xs font-bold uppercase tracking-wider">{result.personalityLabel}</span>
-                )}
-                <span className="px-3 py-1 bg-background/50 text-muted-foreground border border-border rounded-full text-xs font-bold uppercase tracking-wider">Pakistan Region</span>
-              </div>
-              <h1 className="text-2xl md:text-3xl font-black text-foreground tracking-tight mb-2">
-                Your Career Intelligence Profile
-              </h1>
-              <p className="text-sm text-muted-foreground font-medium">
-                Completed on {new Date(result.completedAt).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })} &middot; AI-powered analysis
-              </p>
-            </div>
-          </div>
 
-          <div className="flex gap-6 w-full md:w-auto justify-start md:justify-end relative z-10">
-            <div className="text-center bg-background/50 backdrop-blur-sm rounded-2xl p-4 border border-border flex-1 md:flex-none">
-              <div className="text-3xl font-black text-primary mb-1">{result.careerMatches[0]?.matchScore || 0}%</div>
-              <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Top Match</div>
+        {/* ── MBTI HERO ── */}
+        <div className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${mbtiInfo.color} text-white p-8 md:p-12 shadow-xl`}>
+          <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle at 80% 20%, white 0%, transparent 60%)" }} />
+          <div className="relative z-10 flex flex-col md:flex-row gap-8 items-start md:items-center">
+            <div className="shrink-0">
+              <div className="w-28 h-28 rounded-2xl bg-white/20 backdrop-blur border border-white/30 flex flex-col items-center justify-center">
+                <span className="text-4xl font-black tracking-tighter leading-none">{result.personalityType}</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest opacity-80 mt-1">MBTI Type</span>
+              </div>
             </div>
-            <div className="text-center bg-background/50 backdrop-blur-sm rounded-2xl p-4 border border-border flex-1 md:flex-none hidden sm:block">
-              <div className="text-3xl font-black text-purple-600 mb-1">Low</div>
-              <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">AI Risk</div>
+            <div className="flex-1">
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className="px-3 py-1 rounded-full bg-white/20 border border-white/30 text-xs font-bold uppercase tracking-wider">
+                  {result.personalityLabel}
+                </span>
+                <span className="px-3 py-1 rounded-full bg-white/20 border border-white/30 text-xs font-bold uppercase tracking-wider">
+                  Pakistan Career Profile
+                </span>
+              </div>
+              <h1 className="text-2xl md:text-3xl font-black mb-3 leading-tight">
+                You are {result.personalityLabel ?? result.personalityType}
+              </h1>
+              <p className="text-white/85 text-base leading-relaxed max-w-2xl">
+                {mbtiInfo.description}
+              </p>
+              <div className="flex flex-wrap gap-2 mt-5">
+                {mbtiInfo.strengths.map(s => (
+                  <span key={s} className="px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold">{s}</span>
+                ))}
+              </div>
+            </div>
+            <div className="flex md:flex-col items-center gap-4 shrink-0">
+              <div className="text-center bg-white/15 rounded-2xl p-4 border border-white/20 min-w-[80px]">
+                <div className="text-3xl font-black">{result.careerMatches[0]?.matchScore ?? 0}%</div>
+                <div className="text-[10px] font-bold uppercase tracking-wider opacity-80 mt-0.5">Top Match</div>
+              </div>
+              <div className="text-center bg-white/15 rounded-2xl p-4 border border-white/20 min-w-[80px]">
+                <div className="text-3xl font-black">{topTrait?.score ?? 0}</div>
+                <div className="text-[10px] font-bold uppercase tracking-wider opacity-80 mt-0.5">{topTrait?.subject}</div>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6">
-          {/* Radar Chart Panel */}
-          <div className="lg:col-span-1 bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col">
-            <div className="mb-6">
-              <span className="inline-block px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-bold uppercase tracking-wider mb-3">Career DNA</span>
-              <h2 className="text-lg font-bold">Your 6-Trait Profile</h2>
+        {/* ── MBTI DIMENSIONS + RADAR ── */}
+        <div className="grid lg:grid-cols-2 gap-6">
+
+          {/* MBTI Dimension Bars */}
+          {dimensions.length > 0 && (
+            <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
+              <div className="mb-6">
+                <span className="inline-block px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-bold uppercase tracking-wider mb-3">Personality Dimensions</span>
+                <h2 className="text-lg font-bold text-slate-900">Your MBTI Breakdown</h2>
+                <p className="text-xs text-slate-500 mt-1">How strongly you lean in each dimension</p>
+              </div>
+              <div className="space-y-5">
+                {dimensions.map(dim => (
+                  <div key={dim.leftCode}>
+                    <div className="flex justify-between items-center mb-1.5">
+                      <span className={`text-sm font-bold ${dim.dominant === dim.leftCode ? "text-slate-900" : "text-slate-400"}`}>
+                        {dim.left} <span className="text-xs">({dim.leftCode})</span>
+                      </span>
+                      <span className={`text-sm font-bold ${dim.dominant === dim.rightCode ? "text-slate-900" : "text-slate-400"}`}>
+                        {dim.right} <span className="text-xs">({dim.rightCode})</span>
+                      </span>
+                    </div>
+                    <div className="h-3 bg-slate-100 rounded-full overflow-hidden flex">
+                      <div
+                        className="h-full bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-l-full transition-all duration-700"
+                        style={{ width: `${dim.leftPct}%` }}
+                      />
+                      <div
+                        className="h-full bg-gradient-to-r from-slate-300 to-slate-200 rounded-r-full"
+                        style={{ width: `${dim.rightPct}%` }}
+                      />
+                    </div>
+                    <div className="flex justify-between mt-1">
+                      <span className={`text-xs font-semibold ${dim.dominant === dim.leftCode ? "text-emerald-600" : "text-slate-400"}`}>{dim.leftPct}%</span>
+                      <span className={`text-xs font-semibold ${dim.dominant === dim.rightCode ? "text-emerald-600" : "text-slate-400"}`}>{dim.rightPct}%</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-            
-            <div className="flex-1 min-h-[300px] w-full relative -ml-4">
+          )}
+
+          {/* Radar Chart */}
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm flex flex-col">
+            <div className="mb-4">
+              <span className="inline-block px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-bold uppercase tracking-wider mb-3">Career DNA</span>
+              <h2 className="text-lg font-bold text-slate-900">Your 6-Trait Profile</h2>
+            </div>
+            <div className="flex-1 min-h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <RadarChart cx="50%" cy="50%" outerRadius="65%" data={radarData}>
-                  <PolarGrid stroke="hsl(var(--border))" />
-                  <PolarAngleAxis dataKey="subject" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11, fontWeight: 600 }} />
+                  <PolarGrid stroke="#e2e8f0" />
+                  <PolarAngleAxis dataKey="subject" tick={{ fill: "#64748b", fontSize: 11, fontWeight: 600 }} />
                   <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
-                  <Radar
-                    name="Student"
-                    dataKey="score"
-                    stroke="hsl(var(--primary))"
-                    fill="hsl(var(--primary))"
-                    fillOpacity={0.15}
-                    strokeWidth={2}
-                  />
+                  <Radar name="Student" dataKey="score" stroke="#10b981" fill="#10b981" fillOpacity={0.15} strokeWidth={2} />
                 </RadarChart>
               </ResponsiveContainer>
             </div>
-
-            <div className="space-y-4 mt-6">
-              {radarData.sort((a, b) => b.score - a.score).slice(0, 3).map((trait, i) => (
+            <div className="space-y-3 mt-4">
+              {[...radarData].sort((a, b) => b.score - a.score).slice(0, 3).map((trait) => (
                 <div key={trait.subject}>
-                  <div className="flex justify-between items-end mb-1.5">
-                    <span className="text-sm font-semibold">{trait.subject}</span>
-                    <span className="text-sm font-bold text-primary">{trait.score}/100</span>
+                  <div className="flex justify-between items-end mb-1">
+                    <span className="text-sm font-semibold text-slate-800">{trait.subject}</span>
+                    <span className="text-sm font-bold text-emerald-600">{trait.score}/100</span>
                   </div>
-                  <div className="h-2 bg-muted rounded-full overflow-hidden">
-                    <div className="h-full bg-primary rounded-full transition-all duration-1000 ease-out" style={{ width: `${trait.score}%` }} />
+                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${trait.score}%` }} />
                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Career Matches */}
-          <div className="lg:col-span-2 bg-card border border-border rounded-3xl p-6 md:p-8 shadow-sm">
-            <div className="flex justify-between items-center mb-8">
-              <div>
-                <span className="inline-block px-3 py-1 bg-cyan-500/10 text-cyan-600 border border-cyan-500/20 rounded-full text-xs font-bold uppercase tracking-wider mb-3">AI Matched</span>
-                <h2 className="text-xl font-bold">Top Career Paths</h2>
-              </div>
-              <span className="text-sm text-muted-foreground hidden sm:inline-block">Tailored for Pakistan market</span>
-            </div>
-
-            <div className="space-y-4">
-              {result.careerMatches.map((career) => (
-                <div 
-                  key={career.rank}
-                  className={`p-5 rounded-2xl border transition-all ${
-                    career.rank === 1 
-                      ? 'bg-primary/5 border-primary/20 ring-1 ring-primary/10' 
-                      : 'bg-background border-border hover:border-primary/30'
-                  }`}
-                >
-                  <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-black text-lg shrink-0 ${
-                      career.rank === 1 ? 'bg-primary text-white shadow-md shadow-primary/20' : 'bg-muted text-muted-foreground'
-                    }`}>
-                      #{career.rank}
-                    </div>
-                    
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <h3 className="text-lg font-bold text-foreground truncate">{career.career}</h3>
-                        <span className="px-2 py-0.5 bg-muted text-muted-foreground rounded-md text-[10px] font-bold uppercase tracking-wider">
-                          {career.category}
-                        </span>
-                      </div>
-                      <p className="text-sm text-muted-foreground mb-3 leading-relaxed">
-                        {career.description}
-                      </p>
-                      
-                      <div className="flex flex-wrap gap-x-6 gap-y-3 mt-4 pt-4 border-t border-border/50">
-                        <div className="flex items-center gap-2">
-                          <TrendingUp className="w-4 h-4 text-cyan-500" />
-                          <span className="text-sm font-semibold">{career.salaryRange}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <ShieldCheck className="w-4 h-4 text-purple-500" />
-                          <span className="text-sm font-medium text-muted-foreground">{career.matchLabel}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex sm:flex-col items-center justify-center sm:justify-start gap-4 sm:gap-1 shrink-0 px-4 py-3 sm:p-0 bg-muted/50 sm:bg-transparent rounded-xl border border-border sm:border-none">
-                      <div className="text-center">
-                        <div className={`text-2xl font-black ${career.rank === 1 ? 'text-primary' : 'text-foreground'}`}>
-                          {career.matchScore}%
-                        </div>
-                        <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Match</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {career.universities && career.universities.length > 0 && (
-                    <div className="mt-4 pt-4 border-t border-border/50 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-                      <div className="flex items-center gap-1.5 shrink-0 text-xs font-semibold text-muted-foreground pr-2">
-                        <GraduationCap className="w-3.5 h-3.5" /> Best fit:
-                      </div>
-                      {career.universities.map(uni => (
-                        <span key={uni} className="px-2.5 py-1 bg-background border border-border rounded-md text-xs font-medium shrink-0 whitespace-nowrap">
-                          {uni}
-                        </span>
-                      ))}
-                    </div>
-                  )}
                 </div>
               ))}
             </div>
           </div>
         </div>
 
-        {/* CTA Banner */}
-        <div className="bg-gradient-to-r from-primary to-cyan-500 rounded-3xl p-8 md:p-12 text-white shadow-xl shadow-primary/20 flex flex-col md:flex-row items-center justify-between gap-8 mt-12 mb-12">
+        {/* ── CAREER MATCHES ── */}
+        <div className="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm">
+          <div className="flex justify-between items-center mb-8">
+            <div>
+              <span className="inline-block px-3 py-1 bg-cyan-50 text-cyan-700 border border-cyan-200 rounded-full text-xs font-bold uppercase tracking-wider mb-3">AI Matched</span>
+              <h2 className="text-xl font-bold text-slate-900">Your Top Career Paths</h2>
+            </div>
+            <span className="text-sm text-slate-400 hidden sm:inline-block">Tailored for Pakistan</span>
+          </div>
+
+          <div className="space-y-4">
+            {result.careerMatches.map((career) => (
+              <div
+                key={career.rank}
+                className={`p-5 rounded-2xl border transition-all ${career.rank === 1 ? "bg-emerald-50/50 border-emerald-200 ring-1 ring-emerald-100" : "bg-slate-50/50 border-slate-200 hover:border-emerald-200"}`}
+              >
+                <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-black text-lg shrink-0 ${career.rank === 1 ? "bg-emerald-600 text-white shadow-md shadow-emerald-200" : "bg-slate-200 text-slate-600"}`}>
+                    #{career.rank}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <h3 className="text-lg font-bold text-slate-900 truncate">{career.career}</h3>
+                      <span className="px-2 py-0.5 bg-slate-100 text-slate-500 rounded-md text-[10px] font-bold uppercase tracking-wider">{career.category}</span>
+                    </div>
+                    <p className="text-sm text-slate-500 mb-3 leading-relaxed">{career.description}</p>
+                    <div className="flex flex-wrap gap-x-6 gap-y-2 pt-3 border-t border-slate-100">
+                      <div className="flex items-center gap-1.5">
+                        <TrendingUp className="w-4 h-4 text-emerald-500" />
+                        <span className="text-sm font-semibold text-slate-700">{career.salaryRange}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <ShieldCheck className="w-4 h-4 text-purple-400" />
+                        <span className="text-sm text-slate-500">{career.matchLabel}</span>
+                      </div>
+                    </div>
+                    {career.universities && career.universities.length > 0 && (
+                      <div className="mt-3 flex gap-2 flex-wrap">
+                        <span className="text-xs font-semibold text-slate-400 flex items-center gap-1"><GraduationCap className="w-3.5 h-3.5" /> Best fit:</span>
+                        {career.universities.map(uni => (
+                          <span key={uni} className="px-2 py-0.5 bg-white border border-slate-200 rounded text-xs font-medium text-slate-600">{uni}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex sm:flex-col items-center justify-center gap-2 shrink-0 px-4 py-3 sm:p-0 bg-white sm:bg-transparent rounded-xl border border-slate-100 sm:border-none">
+                    <div className="text-center">
+                      <div className={`text-2xl font-black ${career.rank === 1 ? "text-emerald-600" : "text-slate-700"}`}>{career.matchScore}%</div>
+                      <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Match</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ── SUGGESTIONS GRID ── */}
+        <div className="grid md:grid-cols-3 gap-5">
+          {/* Scholarships */}
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm flex flex-col">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mb-4">
+              <Award className="w-5 h-5 text-emerald-600" />
+            </div>
+            <h3 className="font-bold text-slate-900 mb-2">Scholarships</h3>
+            <p className="text-sm text-slate-500 leading-relaxed flex-1">Find 22+ HEC, government, university, and international scholarships matching your career path.</p>
+            <Link href="/scholarships" className="mt-5 block">
+              <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-sm font-semibold">Browse Scholarships →</Button>
+            </Link>
+          </div>
+
+          {/* Universities */}
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm flex flex-col">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center mb-4">
+              <Building2 className="w-5 h-5 text-blue-600" />
+            </div>
+            <h3 className="font-bold text-slate-900 mb-2">Universities</h3>
+            <p className="text-sm text-slate-500 leading-relaxed flex-1">Compare 142 HEC-recognised universities across Pakistan by province, sector, and category.</p>
+            <Link href="/universities" className="mt-5 block">
+              <Button variant="outline" className="w-full text-sm font-semibold border-blue-200 text-blue-700 hover:bg-blue-50">Explore Universities →</Button>
+            </Link>
+          </div>
+
+          {/* Re-take */}
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm flex flex-col">
+            <div className="w-10 h-10 rounded-xl bg-purple-50 border border-purple-200 flex items-center justify-center mb-4">
+              <Rocket className="w-5 h-5 text-purple-600" />
+            </div>
+            <h3 className="font-bold text-slate-900 mb-2">Reassess Later</h3>
+            <p className="text-sm text-slate-500 leading-relaxed flex-1">Your interests and strengths evolve. Retake the assessment at any time for updated results.</p>
+            <Link href="/assessment" className="mt-5 block">
+              <Button variant="outline" className="w-full text-sm font-semibold border-purple-200 text-purple-700 hover:bg-purple-50">Retake Assessment →</Button>
+            </Link>
+          </div>
+        </div>
+
+        {/* ── NEXT STEPS ── */}
+        <div className="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm">
+          <div className="mb-6">
+            <span className="inline-block px-3 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-xs font-bold uppercase tracking-wider mb-3">Action Plan</span>
+            <h2 className="text-xl font-bold text-slate-900">Suggested Next Steps</h2>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {[
+              { icon: BookOpen, title: "Research your #1 career", body: `Spend one hour learning about "${result.careerMatches[0]?.career ?? "your top match"}" — what the day-to-day looks like, required qualifications in Pakistan, and salary growth trajectory.`, color: "text-emerald-600", bg: "bg-emerald-50" },
+              { icon: GraduationCap, title: "Apply for scholarships", body: "HEC Need-Based and Merit scholarships open every September. Start your application at hec.gov.pk and gather your Matric/FSc result documents now.", color: "text-blue-600", bg: "bg-blue-50" },
+              { icon: Brain, title: "Explore your MBTI type", body: `As ${result.personalityType} (${result.personalityLabel}), read about the careers, working environments, and communication styles that suit your type most.`, color: "text-purple-600", bg: "bg-purple-50" },
+              { icon: Users, title: "Connect with professionals", body: "Reach out to 3 professionals in your top career on LinkedIn. Most Pakistanis in industry are happy to share advice with students who ask respectfully.", color: "text-rose-600", bg: "bg-rose-50" },
+            ].map(step => (
+              <div key={step.title} className="flex gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                <div className={`w-9 h-9 rounded-xl ${step.bg} flex items-center justify-center shrink-0`}>
+                  <step.icon className={`w-4.5 h-4.5 ${step.color}`} />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-slate-900 mb-1">{step.title}</p>
+                  <p className="text-xs text-slate-500 leading-relaxed">{step.body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ── CTA ── */}
+        <div className="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-3xl p-8 md:p-12 text-white shadow-xl shadow-emerald-900/10 flex flex-col md:flex-row items-center justify-between gap-8 mb-12">
           <div>
             <h2 className="text-2xl md:text-3xl font-black mb-3">Ready to start your journey?</h2>
-            <p className="text-primary-foreground/80 font-medium text-lg max-w-xl">
-              Connect with an AI Mentor to discuss these results, book university counseling, or explore HEC scholarships.
+            <p className="text-white/80 font-medium text-base max-w-xl">
+              Explore scholarships, compare universities, and find the best career path — all on PathAI 360.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto shrink-0">
-            <Button variant="secondary" size="lg" className="font-bold w-full sm:w-auto">
-              Talk to AI Mentor
-            </Button>
-            <Link href="/">
-              <Button variant="outline" size="lg" className="bg-transparent border-white/30 text-white hover:bg-white/10 w-full sm:w-auto">
-                Back to Home
-              </Button>
+            <Link href="/scholarships">
+              <Button variant="secondary" size="lg" className="font-bold w-full sm:w-auto">Find Scholarships</Button>
+            </Link>
+            <Link href="/universities">
+              <Button variant="outline" size="lg" className="bg-transparent border-white/30 text-white hover:bg-white/10 w-full sm:w-auto font-bold">Explore Universities</Button>
             </Link>
           </div>
         </div>
 
       </main>
     </div>
-  );
-}
-
-// Temporary icon components until we can use lucide-react full list
-function BrainCircuit(props: any) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M12 4.5a2.5 2.5 0 0 0-4.96-.46 2.5 2.5 0 0 0-1.98 3 2.5 2.5 0 0 0-1.32 4.24 3 3 0 0 0 .34 5.58 2.5 2.5 0 0 0 2.96 3.08 2.5 2.5 0 0 0 4.91.05L12 20V4.5Z" />
-      <path d="M16 8V5c0-1.1.9-2 2-2" />
-      <path d="M12 13h4" />
-      <path d="M15 18h1c1.1 0 2-.9 2-2v-5" />
-      <path d="M12 8h8" />
-    </svg>
   );
 }
