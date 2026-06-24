@@ -1,0 +1,558 @@
+import { useState } from "react";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, GraduationCap, Globe, Building2, Award, Clock, DollarSign, ExternalLink } from "lucide-react";
+
+interface Scholarship {
+  id: string;
+  name: string;
+  provider: string;
+  type: "Government" | "University" | "International" | "Provincial";
+  level: ("Undergraduate" | "Postgraduate" | "PhD" | "All Levels")[];
+  amount: string;
+  deadline: string;
+  description: string;
+  eligibility: string[];
+  universities?: string[];
+  link?: string;
+  featured?: boolean;
+}
+
+const SCHOLARSHIPS: Scholarship[] = [
+  {
+    id: "hec-need-based",
+    name: "HEC Need Based Scholarship",
+    provider: "Higher Education Commission (HEC)",
+    type: "Government",
+    level: ["Undergraduate"],
+    amount: "Full tuition + PKR 3,000/month stipend",
+    deadline: "October (annual)",
+    description: "Pakistan's largest need-based scholarship programme covering full tuition fees and monthly stipend for financially deserving students at HEC-recognized universities.",
+    eligibility: ["Pakistani national", "Family income < PKR 45,000/month", "Enrolled in HEC-recognized public university", "Minimum 60% marks in Matric & Intermediate"],
+    universities: ["All HEC-recognized public universities"],
+    featured: true,
+  },
+  {
+    id: "hec-merit",
+    name: "HEC Merit Scholarship (Phase II)",
+    provider: "Higher Education Commission (HEC)",
+    type: "Government",
+    level: ["Undergraduate"],
+    amount: "Full tuition fee waiver",
+    deadline: "September (annual)",
+    description: "Awarded to top-performing students based on academic excellence in Intermediate/A-levels. Covers complete tuition at public universities.",
+    eligibility: ["Top 5% in board exams / 90%+ marks", "Admission in HEC-recognized public university", "Pakistani national"],
+    universities: ["All HEC-recognized public universities"],
+    featured: true,
+  },
+  {
+    id: "hec-overseas-phd",
+    name: "HEC Overseas Scholarship (PhD)",
+    provider: "Higher Education Commission (HEC)",
+    type: "Government",
+    level: ["PhD"],
+    amount: "Full funding (tuition, living, travel)",
+    deadline: "December – January",
+    description: "Fully-funded PhD scholarships at top world-ranked universities in USA, UK, Europe, China, and Australia. HEC's flagship overseas scholarship programme.",
+    eligibility: ["Pakistani national", "16 years of education (MS/MPhil)", "CGPA ≥ 3.0/4.0", "Age < 35 years", "Faculty/research background preferred"],
+    featured: true,
+  },
+  {
+    id: "hec-indigenous-phd",
+    name: "HEC Indigenous PhD Fellowship",
+    provider: "Higher Education Commission (HEC)",
+    type: "Government",
+    level: ["PhD"],
+    amount: "Full tuition + PKR 30,000/month stipend",
+    deadline: "Rolling (semester-wise)",
+    description: "Supports PhD studies within Pakistan at public-sector universities. Aims to develop a cadre of qualified faculty and researchers in the country.",
+    eligibility: ["Pakistani national", "MS/MPhil degree", "Admission in approved HEC university", "Research proposal required"],
+    universities: ["QAU Islamabad", "NUST", "UET Lahore", "UoK", "GCU Lahore"],
+  },
+  {
+    id: "hec-startup-research",
+    name: "HEC Technology & Innovation Grant",
+    provider: "Higher Education Commission (HEC)",
+    type: "Government",
+    level: ["Postgraduate", "PhD"],
+    amount: "Up to PKR 5,000,000",
+    deadline: "Quarterly",
+    description: "Research & development grants for innovative tech projects and startups incubated at HEC-recognized universities.",
+    eligibility: ["Enrolled in HEC university", "Research-based project", "Faculty supervisor required"],
+  },
+  {
+    id: "lums-financial-aid",
+    name: "LUMS Financial Aid Program",
+    provider: "Lahore University of Management Sciences (LUMS)",
+    type: "University",
+    level: ["Undergraduate", "Postgraduate"],
+    amount: "Up to 100% tuition waiver",
+    deadline: "With admission application",
+    description: "LUMS provides need-blind financial aid to ensure no deserving student is turned away due to financial constraints. Over 40% of LUMS students receive some form of aid.",
+    eligibility: ["Admission to LUMS", "Demonstrated financial need", "Strong academic record"],
+    universities: ["LUMS Lahore"],
+    featured: true,
+  },
+  {
+    id: "nust-merit-scholarship",
+    name: "NUST Excellence Scholarship",
+    provider: "National University of Sciences and Technology (NUST)",
+    type: "University",
+    level: ["Undergraduate"],
+    amount: "Full tuition fee",
+    deadline: "With NET admission",
+    description: "Awarded to students with the highest scores in the NUST Entry Test (NET). Automatically granted to top-ranked students at admission.",
+    eligibility: ["Top 50 rank in NUST NET", "Pakistani national", "Strong FSc/A-level grades"],
+    universities: ["NUST Islamabad"],
+  },
+  {
+    id: "iba-merit",
+    name: "IBA Merit Scholarship",
+    provider: "Institute of Business Administration (IBA) Karachi",
+    type: "University",
+    level: ["Undergraduate", "Postgraduate"],
+    amount: "Full tuition + hostel",
+    deadline: "With IBA admission",
+    description: "IBA Karachi offers merit-based scholarships to the highest-ranked students in its competitive admission test, covering full tuition and accommodation.",
+    eligibility: ["Top performers in IBA admission test", "Pakistani national", "Minimum 85% in Intermediate"],
+    universities: ["IBA Karachi"],
+  },
+  {
+    id: "aga-khan-education",
+    name: "Aga Khan Education Services Scholarship",
+    provider: "Aga Khan Foundation Pakistan",
+    type: "University",
+    level: ["Undergraduate", "Postgraduate"],
+    amount: "Partial to full funding",
+    deadline: "March (annual)",
+    description: "Supports students from disadvantaged communities to access quality higher education. Priority given to Aga Khan University students and underserved regions.",
+    eligibility: ["Financial need demonstrated", "Strong academic record", "Community service commitment", "Pakistani national"],
+    universities: ["Aga Khan University", "Other recognized universities"],
+  },
+  {
+    id: "punjab-endowment-fund",
+    name: "Punjab Educational Endowment Fund (PEEF)",
+    provider: "Government of Punjab",
+    type: "Provincial",
+    level: ["Undergraduate", "Postgraduate"],
+    amount: "PKR 36,000 – 96,000 per year",
+    deadline: "July – August (annual)",
+    description: "Punjab government's flagship scholarship programme for talented students from low-income families domiciled in Punjab. One of Pakistan's largest provincial scholarship schemes.",
+    eligibility: ["Punjab domicile", "Family income < PKR 35,000/month", "Minimum 60% in last qualification", "Enrolled in recognized Punjab university"],
+    featured: true,
+  },
+  {
+    id: "sindh-endowment",
+    name: "Sindh Higher Education Commission Scholarship",
+    provider: "Sindh Higher Education Commission",
+    type: "Provincial",
+    level: ["Undergraduate"],
+    amount: "PKR 30,000 – 80,000 per year",
+    deadline: "October (annual)",
+    description: "Sindh government scholarships for meritorious and needy students from Sindh pursuing higher education at recognized universities.",
+    eligibility: ["Sindh domicile", "Financial need or merit criteria", "Enrolled in Sindh HEC-recognized university"],
+  },
+  {
+    id: "kp-endowment",
+    name: "KP Educational Endowment Fund",
+    provider: "Government of Khyber Pakhtunkhwa",
+    type: "Provincial",
+    level: ["Undergraduate"],
+    amount: "Full tuition up to PKR 150,000/year",
+    deadline: "September (annual)",
+    description: "Khyber Pakhtunkhwa government's scholarship fund to support students from KP pursuing higher education at public and private universities.",
+    eligibility: ["KP domicile", "Family income < PKR 30,000/month", "Enrolled in recognized university"],
+  },
+  {
+    id: "balochistan-scholarship",
+    name: "Balochistan Scholarship Programme",
+    provider: "Government of Balochistan",
+    type: "Provincial",
+    level: ["Undergraduate", "Postgraduate"],
+    amount: "Full tuition + PKR 5,000/month",
+    deadline: "August (annual)",
+    description: "Special scholarship for students from Balochistan to study at top universities across Pakistan, prioritizing underrepresented districts.",
+    eligibility: ["Balochistan domicile", "Admission in top-ranked university outside Balochistan", "Strong academic record"],
+  },
+  {
+    id: "fulbright-pakistan",
+    name: "Fulbright Pakistan Scholarship",
+    provider: "US-Pakistan Educational Foundation (USEFP) / US Government",
+    type: "International",
+    level: ["Postgraduate", "PhD"],
+    amount: "Full funding (tuition, living, flights, insurance)",
+    deadline: "December (annual)",
+    description: "The most prestigious US government scholarship for Pakistani students to pursue Master's or PhD at top American universities. Covers all expenses for 2-3 years.",
+    eligibility: ["Pakistani national (residing in Pakistan)", "Bachelor's degree with ≥ 3.0 CGPA", "Strong GRE/GMAT score", "2 years work experience preferred", "English proficiency"],
+    featured: true,
+  },
+  {
+    id: "chevening-pakistan",
+    name: "Chevening Scholarship",
+    provider: "UK Foreign Commonwealth & Development Office",
+    type: "International",
+    level: ["Postgraduate"],
+    amount: "Full funding (tuition, living, return flights)",
+    deadline: "November (annual)",
+    description: "UK government's global scholarship for future leaders. Funds one year Master's at any UK university. Highly competitive and prestigious.",
+    eligibility: ["Pakistani national", "Bachelor's degree", "2+ years work experience", "Leadership potential", "Plan to return to Pakistan post-study"],
+    featured: true,
+  },
+  {
+    id: "daad-pakistan",
+    name: "DAAD Scholarship (Germany)",
+    provider: "German Academic Exchange Service (DAAD)",
+    type: "International",
+    level: ["Postgraduate", "PhD"],
+    amount: "€934/month stipend + tuition + insurance",
+    deadline: "October – November (varies)",
+    description: "German government scholarships for Pakistani students to pursue Master's or PhD at German universities. Germany offers tuition-free education at public universities.",
+    eligibility: ["Pakistani national", "Bachelor's with excellent grades", "Relevant academic background", "German or English language skills"],
+  },
+  {
+    id: "commonwealth-pakistan",
+    name: "Commonwealth Scholarship (UK)",
+    provider: "Commonwealth Scholarship Commission",
+    type: "International",
+    level: ["Postgraduate", "PhD"],
+    amount: "Full funding (tuition, living, airfare)",
+    deadline: "October (annual)",
+    description: "Commonwealth government-funded scholarships for students from developing Commonwealth countries to study in the UK. Pakistan is an eligible country.",
+    eligibility: ["Pakistani national", "Bachelor's degree with upper second class", "Cannot be studying/living in UK", "Commitment to development impact"],
+  },
+  {
+    id: "chinese-government-scholarship",
+    name: "Chinese Government Scholarship (CSC)",
+    provider: "Chinese Scholarship Council (CSC) / HEC Pakistan",
+    type: "International",
+    level: ["Undergraduate", "Postgraduate", "PhD"],
+    amount: "Full funding (tuition, accommodation, stipend)",
+    deadline: "January – March (annual)",
+    description: "Fully-funded scholarships for Pakistani students to study at top Chinese universities under the China-Pakistan Economic Corridor (CPEC) educational initiative.",
+    eligibility: ["Pakistani national", "Age < 45 (PhD), < 35 (Masters), < 25 (UG)", "Strong academic record", "Medical fitness certificate"],
+  },
+  {
+    id: "turkish-government-scholarship",
+    name: "Türkiye Scholarships",
+    provider: "Government of Turkey (YTB)",
+    type: "International",
+    level: ["Undergraduate", "Postgraduate", "PhD"],
+    amount: "Full funding + monthly stipend + Turkish language course",
+    deadline: "February (annual)",
+    description: "Turkish government's international scholarship programme covering full tuition, accommodation, health insurance, and monthly allowance at top Turkish universities.",
+    eligibility: ["Pakistani national", "Age requirements vary by level", "Strong academic record", "Not enrolled in Turkish university"],
+  },
+  {
+    id: "fast-nuces-merit",
+    name: "FAST-NUCES Merit Scholarship",
+    provider: "FAST National University (NUCES)",
+    type: "University",
+    level: ["Undergraduate"],
+    amount: "25% – 100% tuition waiver",
+    deadline: "With admission application",
+    description: "FAST-NUCES awards merit scholarships based on entry test scores and Matric/FSc performance. Multiple tiers available depending on academic standing.",
+    eligibility: ["High NUCES entry test score", "Strong FSc/A-level grades", "Pakistani national"],
+    universities: ["FAST-NUCES Lahore", "FAST-NUCES Islamabad", "FAST-NUCES Karachi", "FAST-NUCES Peshawar"],
+  },
+  {
+    id: "giki-scholarship",
+    name: "GIKI Need-Based & Merit Scholarship",
+    provider: "Ghulam Ishaq Khan Institute (GIKI)",
+    type: "University",
+    level: ["Undergraduate"],
+    amount: "Full or partial tuition waiver",
+    deadline: "With GIKI admission",
+    description: "GIKI offers both merit and need-based scholarships to ensure top engineering talent from across Pakistan can access its programmes regardless of financial background.",
+    eligibility: ["Admission to GIKI", "Strong ECAT / GIKI entry test performance", "Need-based: family income criteria"],
+    universities: ["GIKI Topi, KPK"],
+  },
+  {
+    id: "pieas-scholarship",
+    name: "PIEAS Free Education Programme",
+    provider: "Pakistan Institute of Engineering and Applied Sciences",
+    type: "University",
+    level: ["Undergraduate"],
+    amount: "100% free education (tuition + hostel + stipend)",
+    deadline: "With PIEAS NTS entry test",
+    description: "PIEAS offers completely free education to all its undergraduate students — one of the only universities in Pakistan to do so. Students receive stipend during studies.",
+    eligibility: ["Top performance in PIEAS entry test", "Pakistani national", "Commitment to work at PAEC/PIEAS affiliated organizations post-graduation"],
+    universities: ["PIEAS Islamabad"],
+    featured: true,
+  },
+];
+
+const TYPE_COLORS: Record<Scholarship["type"], { bg: string; text: string; border: string }> = {
+  Government: { bg: "bg-primary/10", text: "text-primary", border: "border-primary/20" },
+  University: { bg: "bg-purple-500/10", text: "text-purple-600", border: "border-purple-500/20" },
+  International: { bg: "bg-cyan-500/10", text: "text-cyan-600", border: "border-cyan-500/20" },
+  Provincial: { bg: "bg-amber-500/10", text: "text-amber-600", border: "border-amber-500/20" },
+};
+
+const LEVEL_OPTIONS = ["All Levels", "Undergraduate", "Postgraduate", "PhD"] as const;
+const TYPE_OPTIONS = ["All Types", "Government", "University", "International", "Provincial"] as const;
+
+export default function Scholarships() {
+  const [selectedLevel, setSelectedLevel] = useState<string>("All Levels");
+  const [selectedType, setSelectedType] = useState<string>("All Types");
+  const [selected, setSelected] = useState<Scholarship | null>(null);
+
+  const filtered = SCHOLARSHIPS.filter((s) => {
+    const levelMatch = selectedLevel === "All Levels" || s.level.includes(selectedLevel as any) || s.level.includes("All Levels");
+    const typeMatch = selectedType === "All Types" || s.type === selectedType;
+    return levelMatch && typeMatch;
+  });
+
+  const featured = filtered.filter((s) => s.featured);
+  const rest = filtered.filter((s) => !s.featured);
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Nav */}
+      <nav className="sticky top-0 z-50 bg-background/90 backdrop-blur-xl border-b border-border h-16 px-6 md:px-12 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Link href="/">
+            <button className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+              <ArrowLeft className="w-4 h-4" />
+              <span className="text-sm font-medium">Back</span>
+            </button>
+          </Link>
+          <div className="w-px h-5 bg-border mx-1" />
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-cyan-500 flex items-center justify-center text-white font-black text-xs">P</div>
+          <span className="font-extrabold tracking-tight">PathAI <span className="text-primary">360</span></span>
+        </div>
+        <Link href="/assessment">
+          <Button size="sm" className="font-bold shadow-md shadow-primary/20">Start Assessment →</Button>
+        </Link>
+      </nav>
+
+      {/* Header */}
+      <section className="pt-16 pb-12 px-6 md:px-12 max-w-6xl mx-auto">
+        <div className="inline-flex items-center gap-2 mb-5 px-3 py-1.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-bold tracking-wide">
+          <GraduationCap className="w-3.5 h-3.5" />
+          Pakistan's Best Scholarships
+        </div>
+        <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">
+          Scholarships for <span className="text-primary">Pakistani Students</span>
+        </h1>
+        <p className="text-muted-foreground text-lg max-w-2xl leading-relaxed">
+          Explore {SCHOLARSHIPS.length}+ scholarships from HEC, top Pakistani universities, provincial governments, and international bodies — covering undergraduate to PhD.
+        </p>
+
+        {/* Stats */}
+        <div className="mt-8 flex flex-wrap gap-6">
+          {[
+            { label: "HEC Scholarships", val: SCHOLARSHIPS.filter(s => s.provider.includes("HEC")).length, color: "text-primary" },
+            { label: "International Awards", val: SCHOLARSHIPS.filter(s => s.type === "International").length, color: "text-cyan-500" },
+            { label: "University Scholarships", val: SCHOLARSHIPS.filter(s => s.type === "University").length, color: "text-purple-500" },
+            { label: "Provincial Funds", val: SCHOLARSHIPS.filter(s => s.type === "Provincial").length, color: "text-amber-500" },
+          ].map(s => (
+            <div key={s.label} className="flex items-center gap-2">
+              <span className={`text-2xl font-black ${s.color}`}>{s.val}</span>
+              <span className="text-sm text-muted-foreground font-medium">{s.label}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Filters */}
+      <section className="px-6 md:px-12 max-w-6xl mx-auto mb-10">
+        <div className="flex flex-wrap gap-3">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Level:</span>
+            {LEVEL_OPTIONS.map(l => (
+              <button
+                key={l}
+                onClick={() => setSelectedLevel(l)}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${selectedLevel === l ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"}`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 mt-2 sm:mt-0">
+            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Type:</span>
+            {TYPE_OPTIONS.map(t => (
+              <button
+                key={t}
+                onClick={() => setSelectedType(t)}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${selectedType === t ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"}`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">Showing <span className="font-bold text-foreground">{filtered.length}</span> scholarships</p>
+      </section>
+
+      {/* Featured */}
+      {featured.length > 0 && (
+        <section className="px-6 md:px-12 max-w-6xl mx-auto mb-10">
+          <h2 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-4 flex items-center gap-2">
+            <Award className="w-3.5 h-3.5 text-primary" /> Featured / Most Popular
+          </h2>
+          <div className="grid md:grid-cols-2 gap-4">
+            {featured.map(s => (
+              <ScholarshipCard key={s.id} s={s} onClick={() => setSelected(s)} featured />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Rest */}
+      {rest.length > 0 && (
+        <section className="px-6 md:px-12 max-w-6xl mx-auto mb-20">
+          <h2 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-4">All Scholarships</h2>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {rest.map(s => (
+              <ScholarshipCard key={s.id} s={s} onClick={() => setSelected(s)} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {filtered.length === 0 && (
+        <div className="px-6 md:px-12 max-w-6xl mx-auto mb-20 text-center py-24 text-muted-foreground">
+          <GraduationCap className="w-12 h-12 mx-auto mb-4 opacity-30" />
+          <p className="font-medium">No scholarships match your filter. Try changing the level or type.</p>
+        </div>
+      )}
+
+      {/* Detail Modal */}
+      {selected && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setSelected(null)}>
+          <div
+            className="bg-background border border-border rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl"
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Modal header */}
+            <div className="p-6 border-b border-border bg-gradient-to-br from-background to-muted/30 sticky top-0 z-10">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start gap-4">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${TYPE_COLORS[selected.type].bg}`}>
+                    {selected.type === "International" ? <Globe className={`w-6 h-6 ${TYPE_COLORS[selected.type].text}`} /> :
+                     selected.type === "University" ? <Building2 className={`w-6 h-6 ${TYPE_COLORS[selected.type].text}`} /> :
+                     <GraduationCap className={`w-6 h-6 ${TYPE_COLORS[selected.type].text}`} />}
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-black tracking-tight leading-tight">{selected.name}</h2>
+                    <p className="text-sm text-muted-foreground mt-0.5">{selected.provider}</p>
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${TYPE_COLORS[selected.type].bg} ${TYPE_COLORS[selected.type].text} ${TYPE_COLORS[selected.type].border}`}>
+                        {selected.type}
+                      </span>
+                      {selected.level.map(l => (
+                        <span key={l} className="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-muted/60 text-muted-foreground border-border">{l}</span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <button onClick={() => setSelected(null)} className="text-muted-foreground hover:text-foreground transition-colors shrink-0 mt-1 text-xl leading-none">&times;</button>
+              </div>
+            </div>
+
+            {/* Modal body */}
+            <div className="p-6 space-y-6">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 bg-primary/5 border border-primary/15 rounded-xl">
+                  <div className="flex items-center gap-2 mb-1">
+                    <DollarSign className="w-4 h-4 text-primary" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary">Amount</span>
+                  </div>
+                  <p className="text-sm font-bold">{selected.amount}</p>
+                </div>
+                <div className="p-4 bg-amber-500/5 border border-amber-500/15 rounded-xl">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Clock className="w-4 h-4 text-amber-600" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-amber-600">Deadline</span>
+                  </div>
+                  <p className="text-sm font-bold">{selected.deadline}</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-2">About this Scholarship</h3>
+                <p className="text-sm text-foreground leading-relaxed">{selected.description}</p>
+              </div>
+
+              <div>
+                <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-3">Eligibility Criteria</h3>
+                <ul className="space-y-2">
+                  {selected.eligibility.map((e, i) => (
+                    <li key={i} className="flex items-start gap-2 text-sm">
+                      <span className="w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5">{i + 1}</span>
+                      <span className="text-foreground leading-snug">{e}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {selected.universities && selected.universities.length > 0 && (
+                <div>
+                  <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-3">Applicable Universities</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {selected.universities.map(u => (
+                      <span key={u} className="px-3 py-1 bg-card border border-border rounded-full text-xs font-medium text-foreground">{u}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="pt-2 flex gap-3">
+                <Link href="/assessment" className="flex-1">
+                  <Button className="w-full font-bold">Check My Eligibility with AI →</Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Footer */}
+      <footer className="border-t border-border py-8 px-6 md:px-12 bg-muted/30 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div className="flex items-center gap-2">
+          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-primary to-cyan-500 flex items-center justify-center text-white font-black text-[10px]">P</div>
+          <span className="text-sm font-medium text-muted-foreground">PathAI 360 © 2026</span>
+        </div>
+        <div className="flex gap-6 text-sm font-medium text-muted-foreground">
+          <Link href="/"><span className="hover:text-foreground cursor-pointer">Home</span></Link>
+          <Link href="/universities"><span className="hover:text-foreground cursor-pointer">Universities</span></Link>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+function ScholarshipCard({ s, onClick, featured }: { s: Scholarship; onClick: () => void; featured?: boolean }) {
+  const colors = TYPE_COLORS[s.type];
+  return (
+    <div
+      onClick={onClick}
+      className={`bg-card border rounded-2xl p-5 cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5 ${featured ? "border-primary/30 shadow-sm shadow-primary/10" : "border-border"}`}
+    >
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+            <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${colors.bg} ${colors.text} ${colors.border}`}>{s.type}</span>
+            {featured && <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20">★ Popular</span>}
+          </div>
+          <h3 className="font-bold text-sm leading-snug">{s.name}</h3>
+          <p className="text-xs text-muted-foreground mt-0.5 truncate">{s.provider}</p>
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground leading-relaxed mb-3 line-clamp-2">{s.description}</p>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <span className={`text-xs font-bold ${colors.text}`}>{s.amount.split(" ")[0] === "Full" ? "Full Funding" : s.amount.length > 30 ? s.amount.substring(0, 30) + "…" : s.amount}</span>
+          <span className="text-xs text-muted-foreground">· {s.deadline}</span>
+        </div>
+        <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
+      </div>
+      <div className="mt-3 flex flex-wrap gap-1">
+        {s.level.map(l => (
+          <span key={l} className="px-2 py-0.5 bg-muted/60 rounded-full text-[10px] font-medium text-muted-foreground">{l}</span>
+        ))}
+      </div>
+    </div>
+  );
+}

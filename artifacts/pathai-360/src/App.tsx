@@ -7,6 +7,8 @@ import NotFound from "@/pages/not-found";
 import Landing from "@/pages/Landing";
 import Assessment from "@/pages/Assessment";
 import Results from "@/pages/Results";
+import Scholarships from "@/pages/Scholarships";
+import Universities from "@/pages/Universities";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -23,6 +25,8 @@ function Router() {
       <Route path="/" component={Landing} />
       <Route path="/assessment" component={Assessment} />
       <Route path="/results/:sessionId" component={Results} />
+      <Route path="/scholarships" component={Scholarships} />
+      <Route path="/universities" component={Universities} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -5,11 +5,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Brain, Target, School, GraduationCap, Globe, Zap, X, Code2, BarChart3, Shield, Heart, TrendingUp, Lightbulb, Microscope, FlaskConical, BookOpen, Rocket, Scale, Search, Satellite } from "lucide-react";
 
 const NAV_LINKS = [
-  { label: 'Features', anchor: '#features' },
-  { label: 'Careers', anchor: '#careers' },
-  { label: 'Universities', anchor: '#universities' },
-  { label: 'Scholarships', anchor: '#scholarships' },
-  { label: 'Pricing', anchor: '#pricing' },
+  { label: 'Features', anchor: '#features', href: null },
+  { label: 'Careers', anchor: '#careers', href: null },
+  { label: 'Universities', anchor: null, href: '/universities' },
+  { label: 'Scholarships', anchor: null, href: '/scholarships' },
+  { label: 'Pricing', anchor: '#pricing', href: null },
 ];
 
 const STATS = [
@@ -241,9 +241,9 @@ export default function Landing() {
         </div>
         <div className="hidden md:flex gap-2">
           {NAV_LINKS.map(l => (
-            <button key={l.label} onClick={() => scrollTo(l.anchor)} className="px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors">
-              {l.label}
-            </button>
+            l.href
+              ? <Link key={l.label} href={l.href}><button className="px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors">{l.label}</button></Link>
+              : <button key={l.label} onClick={() => scrollTo(l.anchor!)} className="px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors">{l.label}</button>
           ))}
         </div>
         <div className="flex gap-3 items-center">
