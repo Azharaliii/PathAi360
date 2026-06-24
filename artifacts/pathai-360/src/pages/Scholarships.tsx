@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, GraduationCap, Globe, Building2, Award, Clock, DollarSign, ExternalLink } from "lucide-react";
+import { ArrowLeft, GraduationCap, Globe, Building2, Award, Clock, DollarSign, ExternalLink, Search, X, BookOpen } from "lucide-react";
 
 interface Scholarship {
   id: string;
@@ -14,9 +14,25 @@ interface Scholarship {
   description: string;
   eligibility: string[];
   universities?: string[];
+  programmes: string[];
   link?: string;
   featured?: boolean;
 }
+
+const ALL_PROGRAMMES = [
+  "Computer Science & IT",
+  "Engineering",
+  "Business & Finance",
+  "Medicine & Health",
+  "Agriculture",
+  "Law",
+  "Social Sciences",
+  "Education",
+  "Natural Sciences",
+  "Arts & Humanities",
+  "Islamic Studies",
+  "Architecture",
+] as const;
 
 const SCHOLARSHIPS: Scholarship[] = [
   {
@@ -30,6 +46,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     description: "Pakistan's largest need-based scholarship programme covering full tuition fees and monthly stipend for financially deserving students at HEC-recognized universities.",
     eligibility: ["Pakistani national", "Family income < PKR 45,000/month", "Enrolled in HEC-recognized public university", "Minimum 60% marks in Matric & Intermediate"],
     universities: ["All HEC-recognized public universities"],
+    programmes: ["Computer Science & IT", "Engineering", "Business & Finance", "Medicine & Health", "Agriculture", "Law", "Social Sciences", "Education", "Natural Sciences", "Arts & Humanities", "Islamic Studies", "Architecture"],
     featured: true,
   },
   {
@@ -43,6 +60,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     description: "Awarded to top-performing students based on academic excellence in Intermediate/A-levels. Covers complete tuition at public universities.",
     eligibility: ["Top 5% in board exams / 90%+ marks", "Admission in HEC-recognized public university", "Pakistani national"],
     universities: ["All HEC-recognized public universities"],
+    programmes: ["Computer Science & IT", "Engineering", "Business & Finance", "Medicine & Health", "Agriculture", "Law", "Social Sciences", "Education", "Natural Sciences", "Arts & Humanities", "Islamic Studies", "Architecture"],
     featured: true,
   },
   {
@@ -55,6 +73,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     deadline: "December – January",
     description: "Fully-funded PhD scholarships at top world-ranked universities in USA, UK, Europe, China, and Australia. HEC's flagship overseas scholarship programme.",
     eligibility: ["Pakistani national", "16 years of education (MS/MPhil)", "CGPA ≥ 3.0/4.0", "Age < 35 years", "Faculty/research background preferred"],
+    programmes: ["Computer Science & IT", "Engineering", "Natural Sciences", "Social Sciences", "Medicine & Health", "Business & Finance", "Agriculture", "Education", "Arts & Humanities"],
     featured: true,
   },
   {
@@ -68,6 +87,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     description: "Supports PhD studies within Pakistan at public-sector universities. Aims to develop a cadre of qualified faculty and researchers in the country.",
     eligibility: ["Pakistani national", "MS/MPhil degree", "Admission in approved HEC university", "Research proposal required"],
     universities: ["QAU Islamabad", "NUST", "UET Lahore", "UoK", "GCU Lahore"],
+    programmes: ["Computer Science & IT", "Engineering", "Natural Sciences", "Social Sciences", "Medicine & Health", "Business & Finance", "Agriculture", "Education"],
   },
   {
     id: "hec-startup-research",
@@ -79,6 +99,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     deadline: "Quarterly",
     description: "Research & development grants for innovative tech projects and startups incubated at HEC-recognized universities.",
     eligibility: ["Enrolled in HEC university", "Research-based project", "Faculty supervisor required"],
+    programmes: ["Computer Science & IT", "Engineering", "Natural Sciences"],
   },
   {
     id: "lums-financial-aid",
@@ -91,6 +112,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     description: "LUMS provides need-blind financial aid to ensure no deserving student is turned away due to financial constraints. Over 40% of LUMS students receive some form of aid.",
     eligibility: ["Admission to LUMS", "Demonstrated financial need", "Strong academic record"],
     universities: ["LUMS Lahore"],
+    programmes: ["Business & Finance", "Computer Science & IT", "Engineering", "Law", "Social Sciences", "Natural Sciences"],
     featured: true,
   },
   {
@@ -104,6 +126,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     description: "Awarded to students with the highest scores in the NUST Entry Test (NET). Automatically granted to top-ranked students at admission.",
     eligibility: ["Top 50 rank in NUST NET", "Pakistani national", "Strong FSc/A-level grades"],
     universities: ["NUST Islamabad"],
+    programmes: ["Engineering", "Computer Science & IT", "Business & Finance", "Medicine & Health", "Architecture"],
   },
   {
     id: "iba-merit",
@@ -116,6 +139,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     description: "IBA Karachi offers merit-based scholarships to the highest-ranked students in its competitive admission test, covering full tuition and accommodation.",
     eligibility: ["Top performers in IBA admission test", "Pakistani national", "Minimum 85% in Intermediate"],
     universities: ["IBA Karachi"],
+    programmes: ["Business & Finance", "Computer Science & IT", "Social Sciences", "Economics"],
   },
   {
     id: "aga-khan-education",
@@ -128,6 +152,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     description: "Supports students from disadvantaged communities to access quality higher education. Priority given to Aga Khan University students and underserved regions.",
     eligibility: ["Financial need demonstrated", "Strong academic record", "Community service commitment", "Pakistani national"],
     universities: ["Aga Khan University", "Other recognized universities"],
+    programmes: ["Medicine & Health", "Education", "Social Sciences"],
   },
   {
     id: "punjab-endowment-fund",
@@ -139,6 +164,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     deadline: "July – August (annual)",
     description: "Punjab government's flagship scholarship programme for talented students from low-income families domiciled in Punjab. One of Pakistan's largest provincial scholarship schemes.",
     eligibility: ["Punjab domicile", "Family income < PKR 35,000/month", "Minimum 60% in last qualification", "Enrolled in recognized Punjab university"],
+    programmes: ["Computer Science & IT", "Engineering", "Business & Finance", "Medicine & Health", "Agriculture", "Law", "Social Sciences", "Education", "Natural Sciences", "Arts & Humanities", "Islamic Studies", "Architecture"],
     featured: true,
   },
   {
@@ -151,6 +177,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     deadline: "October (annual)",
     description: "Sindh government scholarships for meritorious and needy students from Sindh pursuing higher education at recognized universities.",
     eligibility: ["Sindh domicile", "Financial need or merit criteria", "Enrolled in Sindh HEC-recognized university"],
+    programmes: ["Computer Science & IT", "Engineering", "Business & Finance", "Medicine & Health", "Agriculture", "Law", "Social Sciences", "Education", "Natural Sciences", "Arts & Humanities", "Islamic Studies", "Architecture"],
   },
   {
     id: "kp-endowment",
@@ -162,6 +189,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     deadline: "September (annual)",
     description: "Khyber Pakhtunkhwa government's scholarship fund to support students from KP pursuing higher education at public and private universities.",
     eligibility: ["KP domicile", "Family income < PKR 30,000/month", "Enrolled in recognized university"],
+    programmes: ["Computer Science & IT", "Engineering", "Business & Finance", "Medicine & Health", "Agriculture", "Law", "Social Sciences", "Education", "Natural Sciences", "Arts & Humanities", "Islamic Studies", "Architecture"],
   },
   {
     id: "balochistan-scholarship",
@@ -173,6 +201,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     deadline: "August (annual)",
     description: "Special scholarship for students from Balochistan to study at top universities across Pakistan, prioritizing underrepresented districts.",
     eligibility: ["Balochistan domicile", "Admission in top-ranked university outside Balochistan", "Strong academic record"],
+    programmes: ["Computer Science & IT", "Engineering", "Business & Finance", "Medicine & Health", "Agriculture", "Law", "Social Sciences", "Education", "Natural Sciences", "Arts & Humanities", "Islamic Studies", "Architecture"],
   },
   {
     id: "fulbright-pakistan",
@@ -184,6 +213,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     deadline: "December (annual)",
     description: "The most prestigious US government scholarship for Pakistani students to pursue Master's or PhD at top American universities. Covers all expenses for 2-3 years.",
     eligibility: ["Pakistani national (residing in Pakistan)", "Bachelor's degree with ≥ 3.0 CGPA", "Strong GRE/GMAT score", "2 years work experience preferred", "English proficiency"],
+    programmes: ["Computer Science & IT", "Engineering", "Business & Finance", "Medicine & Health", "Law", "Social Sciences", "Education", "Natural Sciences", "Arts & Humanities"],
     featured: true,
   },
   {
@@ -196,6 +226,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     deadline: "November (annual)",
     description: "UK government's global scholarship for future leaders. Funds one year Master's at any UK university. Highly competitive and prestigious.",
     eligibility: ["Pakistani national", "Bachelor's degree", "2+ years work experience", "Leadership potential", "Plan to return to Pakistan post-study"],
+    programmes: ["Law", "Business & Finance", "Social Sciences", "Education", "Engineering", "Natural Sciences", "Arts & Humanities"],
     featured: true,
   },
   {
@@ -208,6 +239,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     deadline: "October – November (varies)",
     description: "German government scholarships for Pakistani students to pursue Master's or PhD at German universities. Germany offers tuition-free education at public universities.",
     eligibility: ["Pakistani national", "Bachelor's with excellent grades", "Relevant academic background", "German or English language skills"],
+    programmes: ["Engineering", "Natural Sciences", "Agriculture", "Architecture", "Arts & Humanities", "Social Sciences"],
   },
   {
     id: "commonwealth-pakistan",
@@ -219,6 +251,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     deadline: "October (annual)",
     description: "Commonwealth government-funded scholarships for students from developing Commonwealth countries to study in the UK. Pakistan is an eligible country.",
     eligibility: ["Pakistani national", "Bachelor's degree with upper second class", "Cannot be studying/living in UK", "Commitment to development impact"],
+    programmes: ["Social Sciences", "Natural Sciences", "Engineering", "Medicine & Health", "Education", "Agriculture", "Law"],
   },
   {
     id: "chinese-government-scholarship",
@@ -230,6 +263,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     deadline: "January – March (annual)",
     description: "Fully-funded scholarships for Pakistani students to study at top Chinese universities under the China-Pakistan Economic Corridor (CPEC) educational initiative.",
     eligibility: ["Pakistani national", "Age < 45 (PhD), < 35 (Masters), < 25 (UG)", "Strong academic record", "Medical fitness certificate"],
+    programmes: ["Computer Science & IT", "Engineering", "Business & Finance", "Medicine & Health", "Agriculture", "Natural Sciences", "Architecture"],
   },
   {
     id: "turkish-government-scholarship",
@@ -241,6 +275,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     deadline: "February (annual)",
     description: "Turkish government's international scholarship programme covering full tuition, accommodation, health insurance, and monthly allowance at top Turkish universities.",
     eligibility: ["Pakistani national", "Age requirements vary by level", "Strong academic record", "Not enrolled in Turkish university"],
+    programmes: ["Computer Science & IT", "Engineering", "Business & Finance", "Medicine & Health", "Agriculture", "Law", "Social Sciences", "Education", "Natural Sciences", "Arts & Humanities", "Islamic Studies", "Architecture"],
   },
   {
     id: "fast-nuces-merit",
@@ -253,6 +288,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     description: "FAST-NUCES awards merit scholarships based on entry test scores and Matric/FSc performance. Multiple tiers available depending on academic standing.",
     eligibility: ["High NUCES entry test score", "Strong FSc/A-level grades", "Pakistani national"],
     universities: ["FAST-NUCES Lahore", "FAST-NUCES Islamabad", "FAST-NUCES Karachi", "FAST-NUCES Peshawar"],
+    programmes: ["Computer Science & IT", "Engineering", "Business & Finance"],
   },
   {
     id: "giki-scholarship",
@@ -265,6 +301,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     description: "GIKI offers both merit and need-based scholarships to ensure top engineering talent from across Pakistan can access its programmes regardless of financial background.",
     eligibility: ["Admission to GIKI", "Strong ECAT / GIKI entry test performance", "Need-based: family income criteria"],
     universities: ["GIKI Topi, KPK"],
+    programmes: ["Engineering", "Computer Science & IT", "Natural Sciences"],
   },
   {
     id: "pieas-scholarship",
@@ -277,6 +314,7 @@ const SCHOLARSHIPS: Scholarship[] = [
     description: "PIEAS offers completely free education to all its undergraduate students — one of the only universities in Pakistan to do so. Students receive stipend during studies.",
     eligibility: ["Top performance in PIEAS entry test", "Pakistani national", "Commitment to work at PAEC/PIEAS affiliated organizations post-graduation"],
     universities: ["PIEAS Islamabad"],
+    programmes: ["Engineering", "Natural Sciences", "Computer Science & IT"],
     featured: true,
   },
 ];
@@ -295,15 +333,38 @@ export default function Scholarships() {
   const [selectedLevel, setSelectedLevel] = useState<string>("All Levels");
   const [selectedType, setSelectedType] = useState<string>("All Types");
   const [selected, setSelected] = useState<Scholarship | null>(null);
+  const [programmeQuery, setProgrammeQuery] = useState<string>("");
+  const [selectedProgramme, setSelectedProgramme] = useState<string>("");
 
-  const filtered = SCHOLARSHIPS.filter((s) => {
-    const levelMatch = selectedLevel === "All Levels" || s.level.includes(selectedLevel as any) || s.level.includes("All Levels");
-    const typeMatch = selectedType === "All Types" || s.type === selectedType;
-    return levelMatch && typeMatch;
-  });
+  const activeProgramme = selectedProgramme || programmeQuery.trim();
+
+  const filtered = useMemo(() => {
+    return SCHOLARSHIPS.filter((s) => {
+      const levelMatch = selectedLevel === "All Levels" || s.level.includes(selectedLevel as any) || s.level.includes("All Levels");
+      const typeMatch = selectedType === "All Types" || s.type === selectedType;
+      const programmeMatch = !activeProgramme || s.programmes.some(p =>
+        p.toLowerCase().includes(activeProgramme.toLowerCase())
+      );
+      return levelMatch && typeMatch && programmeMatch;
+    });
+  }, [selectedLevel, selectedType, activeProgramme]);
 
   const featured = filtered.filter((s) => s.featured);
   const rest = filtered.filter((s) => !s.featured);
+
+  function handleProgrammeChip(prog: string) {
+    if (selectedProgramme === prog) {
+      setSelectedProgramme("");
+    } else {
+      setSelectedProgramme(prog);
+      setProgrammeQuery("");
+    }
+  }
+
+  function clearProgramme() {
+    setSelectedProgramme("");
+    setProgrammeQuery("");
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -354,6 +415,59 @@ export default function Scholarships() {
         </div>
       </section>
 
+      {/* Programme Search */}
+      <section className="px-6 md:px-12 max-w-6xl mx-auto mb-6">
+        <div className="bg-card border border-border rounded-2xl p-5 md:p-6">
+          <div className="flex items-center gap-2 mb-3">
+            <BookOpen className="w-4 h-4 text-primary" />
+            <span className="text-sm font-bold text-foreground">Find by Field of Study</span>
+            {activeProgramme && (
+              <span className="ml-auto flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold border border-primary/20">
+                {filtered.length} scholarship{filtered.length !== 1 ? "s" : ""} for "{activeProgramme}"
+                <button onClick={clearProgramme} className="hover:text-primary/60 transition-colors">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            )}
+          </div>
+
+          {/* Search input */}
+          <div className="relative mb-4">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+            <input
+              type="text"
+              value={programmeQuery}
+              onChange={e => { setProgrammeQuery(e.target.value); setSelectedProgramme(""); }}
+              placeholder="e.g. Computer Science, Medicine, Law, Agriculture..."
+              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+            />
+            {programmeQuery && (
+              <button onClick={clearProgramme} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {/* Popular programme chips */}
+          <div className="flex flex-wrap gap-2">
+            {ALL_PROGRAMMES.map(prog => {
+              const matchCount = SCHOLARSHIPS.filter(s => s.programmes.includes(prog)).length;
+              const isActive = selectedProgramme === prog;
+              return (
+                <button
+                  key={prog}
+                  onClick={() => handleProgrammeChip(prog)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${isActive ? "bg-primary text-white border-primary shadow-sm shadow-primary/20" : "bg-background border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"}`}
+                >
+                  {prog}
+                  <span className={`text-[10px] font-bold ${isActive ? "text-white/70" : "text-muted-foreground"}`}>{matchCount}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* Filters */}
       <section className="px-6 md:px-12 max-w-6xl mx-auto mb-10">
         <div className="flex flex-wrap gap-3">
@@ -382,7 +496,10 @@ export default function Scholarships() {
             ))}
           </div>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">Showing <span className="font-bold text-foreground">{filtered.length}</span> scholarships</p>
+        <p className="mt-3 text-xs text-muted-foreground">
+          Showing <span className="font-bold text-foreground">{filtered.length}</span> scholarship{filtered.length !== 1 ? "s" : ""}
+          {activeProgramme && <span className="text-primary font-semibold"> for {activeProgramme}</span>}
+        </p>
       </section>
 
       {/* Featured */}
