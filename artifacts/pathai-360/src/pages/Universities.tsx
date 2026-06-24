@@ -1,785 +1,482 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Building2, MapPin, GraduationCap, Globe, BookOpen, FlaskConical, Search } from "lucide-react";
+import { ArrowLeft, Search, SlidersHorizontal, ChevronDown, X } from "lucide-react";
+
+type Province = "Islamabad (ICT)" | "Punjab" | "Sindh" | "KPK" | "Balochistan" | "AJK" | "Gilgit-Baltistan";
+type Sector = "Public" | "Private";
+type Category =
+  | "General"
+  | "Engineering & Technology"
+  | "Medical & Health Sciences"
+  | "Agriculture & Veterinary"
+  | "Business & Management"
+  | "Computing & IT"
+  | "Arts & Design"
+  | "Education"
+  | "Islamic Studies"
+  | "Law";
 
 interface University {
   name: string;
-  shortName?: string;
-  province: Province;
   city: string;
-  sector: "Public" | "Private";
-  founded: number;
-  type: string;
-  programs: string[];
-  ranking?: string;
-  notable?: string;
-  featured?: boolean;
+  province: Province;
+  established: number;
+  sector: Sector;
+  category: Category;
 }
 
-type Province = "Punjab" | "Sindh" | "KPK" | "Balochistan" | "Islamabad (ICT)" | "AJK" | "Gilgit-Baltistan";
+const UNIVERSITIES: University[] = [
+  // ── ISLAMABAD / ICT ──────────────────────────────────────────────
+  { name: "Quaid-i-Azam University", city: "Islamabad", province: "Islamabad (ICT)", established: 1967, sector: "Public", category: "General" },
+  { name: "International Islamic University Islamabad", city: "Islamabad", province: "Islamabad (ICT)", established: 1980, sector: "Public", category: "Islamic Studies" },
+  { name: "National University of Sciences & Technology (NUST)", city: "Islamabad", province: "Islamabad (ICT)", established: 1991, sector: "Public", category: "Engineering & Technology" },
+  { name: "Air University", city: "Islamabad", province: "Islamabad (ICT)", established: 2002, sector: "Public", category: "Engineering & Technology" },
+  { name: "Allama Iqbal Open University", city: "Islamabad", province: "Islamabad (ICT)", established: 1974, sector: "Public", category: "General" },
+  { name: "COMSATS University Islamabad", city: "Islamabad", province: "Islamabad (ICT)", established: 1998, sector: "Public", category: "Computing & IT" },
+  { name: "Bahria University", city: "Islamabad", province: "Islamabad (ICT)", established: 2000, sector: "Public", category: "General" },
+  { name: "Federal Urdu University of Arts, Science & Technology", city: "Islamabad", province: "Islamabad (ICT)", established: 2002, sector: "Public", category: "General" },
+  { name: "Pakistan Institute of Engineering & Applied Sciences (PIEAS)", city: "Islamabad", province: "Islamabad (ICT)", established: 1967, sector: "Public", category: "Engineering & Technology" },
+  { name: "National University of Modern Languages (NUML)", city: "Islamabad", province: "Islamabad (ICT)", established: 1969, sector: "Public", category: "General" },
+  { name: "Institute of Space Technology (IST)", city: "Islamabad", province: "Islamabad (ICT)", established: 2002, sector: "Public", category: "Engineering & Technology" },
+  { name: "National Defence University", city: "Islamabad", province: "Islamabad (ICT)", established: 2007, sector: "Public", category: "General" },
+  { name: "Pakistan Institute of Development Economics (PIDE)", city: "Islamabad", province: "Islamabad (ICT)", established: 1957, sector: "Public", category: "Business & Management" },
+  { name: "Riphah International University", city: "Islamabad", province: "Islamabad (ICT)", established: 2002, sector: "Private", category: "Medical & Health Sciences" },
+  { name: "Capital University of Science & Technology", city: "Islamabad", province: "Islamabad (ICT)", established: 2000, sector: "Private", category: "Computing & IT" },
+  { name: "Foundation University Islamabad", city: "Islamabad", province: "Islamabad (ICT)", established: 2002, sector: "Private", category: "Medical & Health Sciences" },
+  { name: "Shaheed Zulfikar Ali Bhutto Institute of Science & Technology (SZABIST)", city: "Islamabad", province: "Islamabad (ICT)", established: 1995, sector: "Private", category: "Computing & IT" },
+  { name: "Muhammad Ali Jinnah University", city: "Islamabad", province: "Islamabad (ICT)", established: 2000, sector: "Private", category: "Computing & IT" },
+  { name: "Hamdard University (Islamabad Campus)", city: "Islamabad", province: "Islamabad (ICT)", established: 1991, sector: "Private", category: "Medical & Health Sciences" },
+  { name: "Iqra University (Islamabad Campus)", city: "Islamabad", province: "Islamabad (ICT)", established: 2006, sector: "Private", category: "Business & Management" },
+  { name: "Preston University (Islamabad Campus)", city: "Islamabad", province: "Islamabad (ICT)", established: 2004, sector: "Private", category: "General" },
+  { name: "Arid Agriculture University Rawalpindi", city: "Rawalpindi", province: "Islamabad (ICT)", established: 1994, sector: "Public", category: "Agriculture & Veterinary" },
+
+  // ── PUNJAB ────────────────────────────────────────────────────────
+  { name: "University of the Punjab", city: "Lahore", province: "Punjab", established: 1882, sector: "Public", category: "General" },
+  { name: "University of Engineering & Technology (UET) Lahore", city: "Lahore", province: "Punjab", established: 1921, sector: "Public", category: "Engineering & Technology" },
+  { name: "Government College University (GCU) Lahore", city: "Lahore", province: "Punjab", established: 1864, sector: "Public", category: "General" },
+  { name: "University of Agriculture Faisalabad", city: "Faisalabad", province: "Punjab", established: 1961, sector: "Public", category: "Agriculture & Veterinary" },
+  { name: "Bahauddin Zakariya University", city: "Multan", province: "Punjab", established: 1975, sector: "Public", category: "General" },
+  { name: "The Islamia University of Bahawalpur", city: "Bahawalpur", province: "Punjab", established: 1925, sector: "Public", category: "General" },
+  { name: "University of Sargodha", city: "Sargodha", province: "Punjab", established: 2002, sector: "Public", category: "General" },
+  { name: "University of Gujrat", city: "Gujrat", province: "Punjab", established: 2004, sector: "Public", category: "General" },
+  { name: "University of Education", city: "Lahore", province: "Punjab", established: 2002, sector: "Public", category: "Education" },
+  { name: "University of Health Sciences", city: "Lahore", province: "Punjab", established: 2002, sector: "Public", category: "Medical & Health Sciences" },
+  { name: "King Edward Medical University", city: "Lahore", province: "Punjab", established: 1860, sector: "Public", category: "Medical & Health Sciences" },
+  { name: "Fatima Jinnah Medical University", city: "Lahore", province: "Punjab", established: 1948, sector: "Public", category: "Medical & Health Sciences" },
+  { name: "University of Engineering & Technology Taxila", city: "Taxila", province: "Punjab", established: 1975, sector: "Public", category: "Engineering & Technology" },
+  { name: "Muhammad Nawaz Sharif University of Engineering & Technology", city: "Multan", province: "Punjab", established: 2013, sector: "Public", category: "Engineering & Technology" },
+  { name: "GC University Faisalabad", city: "Faisalabad", province: "Punjab", established: 2002, sector: "Public", category: "General" },
+  { name: "Government College Women University Faisalabad", city: "Faisalabad", province: "Punjab", established: 2013, sector: "Public", category: "General" },
+  { name: "Women University Multan", city: "Multan", province: "Punjab", established: 2012, sector: "Public", category: "General" },
+  { name: "University of Veterinary & Animal Sciences", city: "Lahore", province: "Punjab", established: 2002, sector: "Public", category: "Agriculture & Veterinary" },
+  { name: "Virtual University of Pakistan", city: "Lahore", province: "Punjab", established: 2002, sector: "Public", category: "Computing & IT" },
+  { name: "National College of Arts", city: "Lahore", province: "Punjab", established: 1875, sector: "Public", category: "Arts & Design" },
+  { name: "University of Okara", city: "Okara", province: "Punjab", established: 2012, sector: "Public", category: "General" },
+  { name: "University of Narowal", city: "Narowal", province: "Punjab", established: 2018, sector: "Public", category: "General" },
+  { name: "University of Sahiwal", city: "Sahiwal", province: "Punjab", established: 2012, sector: "Public", category: "General" },
+  { name: "University of Jhang", city: "Jhang", province: "Punjab", established: 2014, sector: "Public", category: "General" },
+  { name: "University of Mianwali", city: "Mianwali", province: "Punjab", established: 2018, sector: "Public", category: "General" },
+  { name: "University of Pakpattan", city: "Pakpattan", province: "Punjab", established: 2012, sector: "Public", category: "General" },
+  { name: "University of Chakwal", city: "Chakwal", province: "Punjab", established: 2019, sector: "Public", category: "General" },
+  { name: "Lahore University of Management Sciences (LUMS)", city: "Lahore", province: "Punjab", established: 1984, sector: "Private", category: "Business & Management" },
+  { name: "FAST National University – Lahore", city: "Lahore", province: "Punjab", established: 2000, sector: "Private", category: "Computing & IT" },
+  { name: "Lahore School of Economics", city: "Lahore", province: "Punjab", established: 1993, sector: "Private", category: "Business & Management" },
+  { name: "Beaconhouse National University", city: "Lahore", province: "Punjab", established: 2003, sector: "Private", category: "Arts & Design" },
+  { name: "University of Central Punjab", city: "Lahore", province: "Punjab", established: 1999, sector: "Private", category: "General" },
+  { name: "Superior University", city: "Lahore", province: "Punjab", established: 2000, sector: "Private", category: "General" },
+  { name: "University of Lahore", city: "Lahore", province: "Punjab", established: 1999, sector: "Private", category: "Medical & Health Sciences" },
+  { name: "Minhaj University", city: "Lahore", province: "Punjab", established: 1997, sector: "Private", category: "General" },
+  { name: "University of Sialkot", city: "Sialkot", province: "Punjab", established: 2014, sector: "Private", category: "General" },
+  { name: "Kinnaird College for Women University", city: "Lahore", province: "Punjab", established: 1913, sector: "Private", category: "General" },
+  { name: "Forman Christian College University", city: "Lahore", province: "Punjab", established: 1864, sector: "Private", category: "General" },
+  { name: "University of Wah", city: "Wah Cantonment", province: "Punjab", established: 2005, sector: "Private", category: "Engineering & Technology" },
+  { name: "COMSATS University – Lahore Campus", city: "Lahore", province: "Punjab", established: 1998, sector: "Public", category: "Computing & IT" },
+  { name: "COMSATS University – Vehari Campus", city: "Vehari", province: "Punjab", established: 1998, sector: "Public", category: "Computing & IT" },
+  { name: "COMSATS University – Sahiwal Campus", city: "Sahiwal", province: "Punjab", established: 1998, sector: "Public", category: "Computing & IT" },
+  { name: "COMSATS University – Attock Campus", city: "Attock", province: "Punjab", established: 1998, sector: "Public", category: "Computing & IT" },
+  { name: "Hamdard University (Lahore Campus)", city: "Lahore", province: "Punjab", established: 1991, sector: "Private", category: "Medical & Health Sciences" },
+  { name: "Rashid Latif Medical College", city: "Lahore", province: "Punjab", established: 2001, sector: "Private", category: "Medical & Health Sciences" },
+
+  // ── SINDH ─────────────────────────────────────────────────────────
+  { name: "University of Karachi", city: "Karachi", province: "Sindh", established: 1951, sector: "Public", category: "General" },
+  { name: "University of Sindh", city: "Jamshoro", province: "Sindh", established: 1947, sector: "Public", category: "General" },
+  { name: "NED University of Engineering & Technology", city: "Karachi", province: "Sindh", established: 1922, sector: "Public", category: "Engineering & Technology" },
+  { name: "Institute of Business Administration (IBA) Karachi", city: "Karachi", province: "Sindh", established: 1955, sector: "Public", category: "Business & Management" },
+  { name: "Mehran University of Engineering & Technology", city: "Jamshoro", province: "Sindh", established: 1977, sector: "Public", category: "Engineering & Technology" },
+  { name: "Dawood University of Engineering & Technology", city: "Karachi", province: "Sindh", established: 1962, sector: "Public", category: "Engineering & Technology" },
+  { name: "Dow University of Health Sciences", city: "Karachi", province: "Sindh", established: 1945, sector: "Public", category: "Medical & Health Sciences" },
+  { name: "Liaquat University of Medical & Health Sciences", city: "Jamshoro", province: "Sindh", established: 1951, sector: "Public", category: "Medical & Health Sciences" },
+  { name: "Shah Abdul Latif University", city: "Khairpur", province: "Sindh", established: 1987, sector: "Public", category: "General" },
+  { name: "Sindh Agriculture University", city: "Tandojam", province: "Sindh", established: 1977, sector: "Public", category: "Agriculture & Veterinary" },
+  { name: "Quaid-e-Awam University of Engineering, Science & Technology", city: "Nawabshah", province: "Sindh", established: 1963, sector: "Public", category: "Engineering & Technology" },
+  { name: "Shaheed Benazir Bhutto University Shaheed Benazirabad", city: "Shaheed Benazirabad", province: "Sindh", established: 2010, sector: "Public", category: "General" },
+  { name: "IBA Sukkur", city: "Sukkur", province: "Sindh", established: 1994, sector: "Public", category: "Business & Management" },
+  { name: "Federal Urdu University (Karachi Campus)", city: "Karachi", province: "Sindh", established: 2002, sector: "Public", category: "General" },
+  { name: "Benazir Bhutto Shaheed University Lyari", city: "Karachi", province: "Sindh", established: 2012, sector: "Public", category: "General" },
+  { name: "Sardar Patel University of Agriculture & Allied Sciences", city: "Naushahro Feroze", province: "Sindh", established: 2019, sector: "Public", category: "Agriculture & Veterinary" },
+  { name: "Habib University", city: "Karachi", province: "Sindh", established: 2014, sector: "Private", category: "General" },
+  { name: "Aga Khan University", city: "Karachi", province: "Sindh", established: 1983, sector: "Private", category: "Medical & Health Sciences" },
+  { name: "Sir Syed University of Engineering & Technology (SSUET)", city: "Karachi", province: "Sindh", established: 1994, sector: "Private", category: "Engineering & Technology" },
+  { name: "Hamdard University Karachi", city: "Karachi", province: "Sindh", established: 1991, sector: "Private", category: "Medical & Health Sciences" },
+  { name: "SZABIST Karachi", city: "Karachi", province: "Sindh", established: 1995, sector: "Private", category: "Computing & IT" },
+  { name: "Baqai Medical University", city: "Karachi", province: "Sindh", established: 1988, sector: "Private", category: "Medical & Health Sciences" },
+  { name: "DHA Suffa University", city: "Karachi", province: "Sindh", established: 2012, sector: "Private", category: "Engineering & Technology" },
+  { name: "Indus University", city: "Karachi", province: "Sindh", established: 1999, sector: "Private", category: "Engineering & Technology" },
+  { name: "CBM – Institute of Business Management", city: "Karachi", province: "Sindh", established: 1995, sector: "Private", category: "Business & Management" },
+  { name: "ISRA University", city: "Hyderabad", province: "Sindh", established: 1997, sector: "Private", category: "Medical & Health Sciences" },
+  { name: "Iqra University (Karachi Campus)", city: "Karachi", province: "Sindh", established: 2000, sector: "Private", category: "Business & Management" },
+  { name: "Ziauddin University", city: "Karachi", province: "Sindh", established: 1996, sector: "Private", category: "Medical & Health Sciences" },
+  { name: "Karachi Institute of Economics & Technology", city: "Karachi", province: "Sindh", established: 1990, sector: "Private", category: "Business & Management" },
+  { name: "Greenwich University", city: "Karachi", province: "Sindh", established: 2002, sector: "Private", category: "Computing & IT" },
+
+  // ── KPK ───────────────────────────────────────────────────────────
+  { name: "University of Engineering & Technology Peshawar", city: "Peshawar", province: "KPK", established: 1980, sector: "Public", category: "Engineering & Technology" },
+  { name: "University of Peshawar", city: "Peshawar", province: "KPK", established: 1950, sector: "Public", category: "General" },
+  { name: "Agriculture University Peshawar", city: "Peshawar", province: "KPK", established: 1981, sector: "Public", category: "Agriculture & Veterinary" },
+  { name: "Islamia College University Peshawar", city: "Peshawar", province: "KPK", established: 1913, sector: "Public", category: "General" },
+  { name: "Abdul Wali Khan University Mardan", city: "Mardan", province: "KPK", established: 2009, sector: "Public", category: "General" },
+  { name: "Hazara University Mansehra", city: "Mansehra", province: "KPK", established: 2002, sector: "Public", category: "General" },
+  { name: "Gomal University", city: "Dera Ismail Khan", province: "KPK", established: 1974, sector: "Public", category: "General" },
+  { name: "University of Malakand", city: "Chakdara, Dir", province: "KPK", established: 2001, sector: "Public", category: "General" },
+  { name: "Bacha Khan University", city: "Charsadda", province: "KPK", established: 2012, sector: "Public", category: "General" },
+  { name: "University of Science & Technology Bannu", city: "Bannu", province: "KPK", established: 2005, sector: "Public", category: "Engineering & Technology" },
+  { name: "Khushal Khan Khattak University", city: "Karak", province: "KPK", established: 2013, sector: "Public", category: "General" },
+  { name: "Swat University", city: "Swat", province: "KPK", established: 2012, sector: "Public", category: "General" },
+  { name: "University of Swabi", city: "Swabi", province: "KPK", established: 2012, sector: "Public", category: "General" },
+  { name: "Shaheed Benazir Bhutto University Sheringal", city: "Upper Dir", province: "KPK", established: 2012, sector: "Public", category: "General" },
+  { name: "University of Buner", city: "Buner", province: "KPK", established: 2019, sector: "Public", category: "General" },
+  { name: "University of Lower Dir", city: "Lower Dir", province: "KPK", established: 2019, sector: "Public", category: "General" },
+  { name: "Women University Swabi", city: "Swabi", province: "KPK", established: 2019, sector: "Public", category: "General" },
+  { name: "University of Chitral", city: "Chitral", province: "KPK", established: 2019, sector: "Public", category: "General" },
+  { name: "Ghulam Ishaq Khan Institute (GIKI)", city: "Topi, Swabi", province: "KPK", established: 1993, sector: "Private", category: "Engineering & Technology" },
+  { name: "COMSATS University – Abbottabad Campus", city: "Abbottabad", province: "KPK", established: 2001, sector: "Public", category: "Computing & IT" },
+  { name: "Abasyn University Peshawar", city: "Peshawar", province: "KPK", established: 2009, sector: "Private", category: "Computing & IT" },
+  { name: "City University of Science & IT Peshawar", city: "Peshawar", province: "KPK", established: 2001, sector: "Private", category: "Computing & IT" },
+  { name: "Sarhad University of Science & IT", city: "Peshawar", province: "KPK", established: 2001, sector: "Private", category: "Computing & IT" },
+  { name: "Qurtuba University of Science & IT", city: "Dera Ismail Khan", province: "KPK", established: 2001, sector: "Private", category: "Computing & IT" },
+  { name: "Khyber Medical University", city: "Peshawar", province: "KPK", established: 2007, sector: "Public", category: "Medical & Health Sciences" },
+  { name: "University of Haripur", city: "Haripur", province: "KPK", established: 2012, sector: "Public", category: "General" },
+
+  // ── BALOCHISTAN ───────────────────────────────────────────────────
+  { name: "University of Balochistan", city: "Quetta", province: "Balochistan", established: 1970, sector: "Public", category: "General" },
+  { name: "Balochistan University of Engineering & Technology (BUET)", city: "Khuzdar", province: "Balochistan", established: 2004, sector: "Public", category: "Engineering & Technology" },
+  { name: "Balochistan University of IT, Engineering & Management Sciences (BUITEMS)", city: "Quetta", province: "Balochistan", established: 2002, sector: "Public", category: "Computing & IT" },
+  { name: "Sardar Bahadur Khan Women's University", city: "Quetta", province: "Balochistan", established: 2004, sector: "Public", category: "General" },
+  { name: "Lasbela University of Agriculture, Water & Marine Sciences", city: "Uthal", province: "Balochistan", established: 2005, sector: "Public", category: "Agriculture & Veterinary" },
+  { name: "University of Turbat", city: "Turbat", province: "Balochistan", established: 2012, sector: "Public", category: "General" },
+  { name: "University of Loralai", city: "Loralai", province: "Balochistan", established: 2013, sector: "Public", category: "General" },
+  { name: "University of Gwadar", city: "Gwadar", province: "Balochistan", established: 2019, sector: "Public", category: "General" },
+  { name: "University of Zhob", city: "Zhob", province: "Balochistan", established: 2019, sector: "Public", category: "General" },
+  { name: "University of Panjgur", city: "Panjgur", province: "Balochistan", established: 2019, sector: "Public", category: "General" },
+  { name: "University of Khuzdar", city: "Khuzdar", province: "Balochistan", established: 2012, sector: "Public", category: "General" },
+  { name: "Balochistan Medical College", city: "Quetta", province: "Balochistan", established: 2010, sector: "Private", category: "Medical & Health Sciences" },
+  { name: "Jhalawan University Khuzdar", city: "Khuzdar", province: "Balochistan", established: 2019, sector: "Public", category: "General" },
+
+  // ── AJK ───────────────────────────────────────────────────────────
+  { name: "University of Azad Jammu & Kashmir", city: "Muzaffarabad", province: "AJK", established: 1980, sector: "Public", category: "General" },
+  { name: "Mirpur University of Science & Technology (MUST)", city: "Mirpur", province: "AJK", established: 2008, sector: "Public", category: "Computing & IT" },
+  { name: "University of Kotli", city: "Kotli", province: "AJK", established: 2015, sector: "Public", category: "General" },
+  { name: "University of Poonch Rawalakot", city: "Rawalakot", province: "AJK", established: 2014, sector: "Public", category: "General" },
+
+  // ── GILGIT-BALTISTAN ─────────────────────────────────────────────
+  { name: "Karakorum International University", city: "Gilgit", province: "Gilgit-Baltistan", established: 2002, sector: "Public", category: "General" },
+  { name: "University of Gilgit-Baltistan", city: "Gilgit", province: "Gilgit-Baltistan", established: 2015, sector: "Public", category: "General" },
+];
 
 const PROVINCES: Province[] = ["Punjab", "Sindh", "KPK", "Balochistan", "Islamabad (ICT)", "AJK", "Gilgit-Baltistan"];
 
-const PROVINCE_COLORS: Record<Province, { bg: string; text: string; border: string; badge: string }> = {
-  "Punjab": { bg: "bg-primary/10", text: "text-primary", border: "border-primary/25", badge: "bg-primary" },
-  "Sindh": { bg: "bg-cyan-500/10", text: "text-cyan-600", border: "border-cyan-500/25", badge: "bg-cyan-500" },
-  "KPK": { bg: "bg-emerald-500/10", text: "text-emerald-600", border: "border-emerald-500/25", badge: "bg-emerald-500" },
-  "Balochistan": { bg: "bg-amber-500/10", text: "text-amber-600", border: "border-amber-500/25", badge: "bg-amber-500" },
-  "Islamabad (ICT)": { bg: "bg-purple-500/10", text: "text-purple-600", border: "border-purple-500/25", badge: "bg-purple-500" },
-  "AJK": { bg: "bg-rose-500/10", text: "text-rose-600", border: "border-rose-500/25", badge: "bg-rose-500" },
-  "Gilgit-Baltistan": { bg: "bg-orange-500/10", text: "text-orange-600", border: "border-orange-500/25", badge: "bg-orange-500" },
-};
-
-const UNIVERSITIES: University[] = [
-  // ── PUNJAB ──────────────────────────────────────────────────
-  {
-    name: "Lahore University of Management Sciences",
-    shortName: "LUMS",
-    province: "Punjab", city: "Lahore", sector: "Private", founded: 1984,
-    type: "Business, Science, Engineering, Law, Humanities",
-    programs: ["MBA", "Computer Science", "Electrical Engineering", "Law", "Economics", "Biology", "Mathematics"],
-    ranking: "#1 Private University Pakistan",
-    notable: "Pakistan's most prestigious research university; consistently top-ranked nationally",
-    featured: true,
-  },
-  {
-    name: "University of Engineering and Technology Lahore",
-    shortName: "UET Lahore",
-    province: "Punjab", city: "Lahore", sector: "Public", founded: 1921,
-    type: "Engineering & Technology",
-    programs: ["Civil Engineering", "Mechanical Engineering", "Electrical Engineering", "Computer Engineering", "Architecture"],
-    ranking: "Top 3 Engineering Universities Pakistan",
-    notable: "Oldest engineering university in Pakistan; leading institution for civil & mechanical engineering",
-    featured: true,
-  },
-  {
-    name: "Government College University Lahore",
-    shortName: "GCU Lahore",
-    province: "Punjab", city: "Lahore", sector: "Public", founded: 1864,
-    type: "Arts, Science, Commerce, Law",
-    programs: ["Physics", "Chemistry", "Mathematics", "English Literature", "History", "Economics", "Law"],
-    ranking: "Top Public University Punjab",
-    notable: "One of Pakistan's oldest and most storied universities; strong in pure sciences",
-    featured: true,
-  },
-  {
-    name: "University of the Punjab",
-    shortName: "PU",
-    province: "Punjab", city: "Lahore", sector: "Public", founded: 1882,
-    type: "Comprehensive Multi-Faculty",
-    programs: ["Law", "Commerce", "IT", "Social Sciences", "Natural Sciences", "Mass Communication", "Pharmacy"],
-    ranking: "Largest university in Pakistan by enrollment",
-    notable: "Pakistan's largest public university; over 40,000+ students",
-  },
-  {
-    name: "Lahore School of Economics",
-    shortName: "LSE",
-    province: "Punjab", city: "Lahore", sector: "Private", founded: 1993,
-    type: "Economics, Business, Social Sciences",
-    programs: ["Economics", "Business Administration", "Mathematics", "Computer Science", "Social Sciences"],
-    notable: "Renowned for Economics and Business; produces top economists and bankers",
-  },
-  {
-    name: "COMSATS University Islamabad – Lahore Campus",
-    shortName: "COMSATS Lahore",
-    province: "Punjab", city: "Lahore", sector: "Public", founded: 2000,
-    type: "Science, Technology, Engineering",
-    programs: ["Computer Science", "Software Engineering", "Electrical Engineering", "Biosciences", "Business"],
-  },
-  {
-    name: "University of Agriculture Faisalabad",
-    shortName: "UAF",
-    province: "Punjab", city: "Faisalabad", sector: "Public", founded: 1961,
-    type: "Agricultural Sciences",
-    programs: ["Agriculture", "Food Technology", "Veterinary Science", "Agricultural Engineering", "Plant Breeding"],
-    ranking: "Ranked among top agricultural universities in Asia",
-    notable: "Pakistan's premier agricultural university; globally recognized for food & crop science",
-    featured: true,
-  },
-  {
-    name: "Beaconhouse National University",
-    shortName: "BNU",
-    province: "Punjab", city: "Lahore", sector: "Private", founded: 2003,
-    type: "Arts, Design, Social Sciences, Sciences",
-    programs: ["Fine Arts", "Architecture", "Film & TV", "Psychology", "Political Science", "Computer Science"],
-    notable: "Pakistan's leading arts and design university; UX research hub",
-  },
-  {
-    name: "University of Central Punjab",
-    shortName: "UCP",
-    province: "Punjab", city: "Lahore", sector: "Private", founded: 1999,
-    type: "Business, IT, Engineering, Law, Sciences",
-    programs: ["Business Administration", "Computer Science", "Civil Engineering", "Law", "Pharmacy", "Media Studies"],
-  },
-  {
-    name: "PMAS Arid Agriculture University",
-    shortName: "UAAR",
-    province: "Punjab", city: "Rawalpindi", sector: "Public", founded: 1994,
-    type: "Agriculture, Sciences, Engineering",
-    programs: ["Agronomy", "Forestry", "Veterinary Sciences", "Computer Science", "Environmental Sciences"],
-  },
-  {
-    name: "University of Sargodha",
-    shortName: "UoS",
-    province: "Punjab", city: "Sargodha", sector: "Public", founded: 2002,
-    type: "Multi-Faculty",
-    programs: ["Education", "Sciences", "Commerce", "IT", "Law", "Mass Communication"],
-  },
-  {
-    name: "University of Gujrat",
-    shortName: "UoG",
-    province: "Punjab", city: "Gujrat", sector: "Public", founded: 2004,
-    type: "Multi-Faculty",
-    programs: ["Computer Science", "Economics", "English", "Mathematics", "Biology", "Commerce"],
-  },
-  {
-    name: "The Islamia University of Bahawalpur",
-    shortName: "IUB",
-    province: "Punjab", city: "Bahawalpur", sector: "Public", founded: 1925,
-    type: "Multi-Faculty",
-    programs: ["Islamic Studies", "Sciences", "Arts", "Commerce", "Engineering", "Agriculture"],
-  },
-  {
-    name: "Bahauddin Zakariya University",
-    shortName: "BZU",
-    province: "Punjab", city: "Multan", sector: "Public", founded: 1975,
-    type: "Multi-Faculty",
-    programs: ["English", "Computer Science", "Business", "Law", "Sciences", "Engineering Technology"],
-  },
-  {
-    name: "FAST National University – Lahore",
-    shortName: "FAST-NUCES Lahore",
-    province: "Punjab", city: "Lahore", sector: "Private", founded: 2000,
-    type: "Computer Science, Engineering",
-    programs: ["Computer Science", "Software Engineering", "Electrical Engineering", "Civil Engineering", "Business"],
-    notable: "Pakistan's top Computer Science university; strong IT industry links",
-    featured: true,
-  },
-  {
-    name: "Superior University",
-    shortName: "Superior",
-    province: "Punjab", city: "Lahore", sector: "Private", founded: 2000,
-    type: "Business, Engineering, IT, Sciences",
-    programs: ["Business Administration", "Computer Science", "Engineering", "Social Sciences", "Education"],
-  },
-  {
-    name: "University of Education",
-    province: "Punjab", city: "Lahore", sector: "Public", founded: 2002,
-    type: "Education, Teacher Training",
-    programs: ["Education", "English", "Mathematics", "Computer Science", "Science Education"],
-  },
-  {
-    name: "Government College Women University Faisalabad",
-    shortName: "GCWUF",
-    province: "Punjab", city: "Faisalabad", sector: "Public", founded: 2013,
-    type: "Multi-Faculty (Women's)",
-    programs: ["Home Economics", "Sciences", "Social Sciences", "Arts", "Business"],
-  },
-
-  // ── SINDH ───────────────────────────────────────────────────
-  {
-    name: "Institute of Business Administration Karachi",
-    shortName: "IBA Karachi",
-    province: "Sindh", city: "Karachi", sector: "Public", founded: 1955,
-    type: "Business, Economics, Computer Science",
-    programs: ["MBA", "BBA", "Computer Science", "Economics", "Accounting & Finance", "Social Sciences"],
-    ranking: "#1 Business School Pakistan",
-    notable: "Pakistan's oldest and most prestigious business school; produces top bankers, CEOs, and economists",
-    featured: true,
-  },
-  {
-    name: "NED University of Engineering & Technology",
-    shortName: "NED University",
-    province: "Sindh", city: "Karachi", sector: "Public", founded: 1922,
-    type: "Engineering & Technology",
-    programs: ["Civil Engineering", "Electrical Engineering", "Computer Systems", "Industrial Engineering", "Architecture"],
-    ranking: "Top Engineering University Sindh",
-    notable: "Pakistan's second-oldest engineering university; key institution for Karachi's engineering talent",
-    featured: true,
-  },
-  {
-    name: "University of Karachi",
-    shortName: "UoK",
-    province: "Sindh", city: "Karachi", sector: "Public", founded: 1951,
-    type: "Multi-Faculty",
-    programs: ["Pharmacy", "Law", "Economics", "Political Science", "Biochemistry", "Journalism", "Commerce"],
-    notable: "Pakistan's largest university by enrollment; strong in Pharmacy and Law",
-  },
-  {
-    name: "Habib University",
-    province: "Sindh", city: "Karachi", sector: "Private", founded: 2014,
-    type: "Liberal Arts, Sciences, Engineering",
-    programs: ["Computer Science", "Electrical Engineering", "Social Development & Policy", "Arts & Humanities", "Mathematics"],
-    notable: "Pakistan's only liberal arts & sciences university; acclaimed for interdisciplinary approach",
-    featured: true,
-  },
-  {
-    name: "Aga Khan University",
-    shortName: "AKU",
-    province: "Sindh", city: "Karachi", sector: "Private", founded: 1983,
-    type: "Medical, Nursing, Education",
-    programs: ["MBBS", "Nursing", "Education", "Graduate Medical Sciences", "Clinical Psychology"],
-    ranking: "Top Medical University Pakistan",
-    notable: "Pakistan's leading medical and nursing institution; world-class hospital network",
-    featured: true,
-  },
-  {
-    name: "Sir Syed University of Engineering & Technology",
-    shortName: "SSUET",
-    province: "Sindh", city: "Karachi", sector: "Private", founded: 1994,
-    type: "Engineering & Technology",
-    programs: ["Computer Engineering", "Electrical Engineering", "Civil Engineering", "Biomedical Engineering", "CS"],
-  },
-  {
-    name: "Mehran University of Engineering and Technology",
-    shortName: "MUET",
-    province: "Sindh", city: "Jamshoro", sector: "Public", founded: 1977,
-    type: "Engineering & Technology",
-    programs: ["Civil Engineering", "Electrical Engineering", "Mechanical Engineering", "Computer Systems", "Agriculture Engineering"],
-    notable: "Premier engineering university of interior Sindh",
-    featured: true,
-  },
-  {
-    name: "IBA Sukkur",
-    province: "Sindh", city: "Sukkur", sector: "Public", founded: 1994,
-    type: "Business, IT, Sciences",
-    programs: ["Computer Science", "Business Administration", "Mathematics", "Environmental Sciences"],
-    notable: "Quality business education for interior Sindh students at affordable cost",
-  },
-  {
-    name: "University of Sindh",
-    shortName: "University of Sindh",
-    province: "Sindh", city: "Jamshoro", sector: "Public", founded: 1947,
-    type: "Multi-Faculty",
-    programs: ["Sindhi Literature", "Law", "Commerce", "Economics", "Sciences", "Social Sciences"],
-  },
-  {
-    name: "Dawood University of Engineering and Technology",
-    shortName: "DUET",
-    province: "Sindh", city: "Karachi", sector: "Public", founded: 1962,
-    type: "Engineering & Technology",
-    programs: ["Computer Science", "Electrical Technology", "Textile Engineering", "Industrial Engineering", "Metallurgy"],
-  },
-  {
-    name: "SZABIST",
-    province: "Sindh", city: "Karachi", sector: "Private", founded: 1995,
-    type: "Business, Media, Computing, Engineering",
-    programs: ["MBA", "Computer Science", "Media Sciences", "Social Sciences", "Electrical Engineering"],
-  },
-  {
-    name: "DHA Suffa University",
-    province: "Sindh", city: "Karachi", sector: "Private", founded: 2012,
-    type: "Engineering, Business, Computing",
-    programs: ["Electrical Engineering", "Computer Science", "Business Administration", "Mechanical Engineering"],
-  },
-  {
-    name: "CBM – College of Business Management",
-    shortName: "CBM",
-    province: "Sindh", city: "Karachi", sector: "Private", founded: 1995,
-    type: "Business",
-    programs: ["BBA", "MBA", "Accounting & Finance", "Marketing", "Human Resource Management"],
-  },
-
-  // ── KPK ─────────────────────────────────────────────────────
-  {
-    name: "University of Engineering and Technology Peshawar",
-    shortName: "UET Peshawar",
-    province: "KPK", city: "Peshawar", sector: "Public", founded: 1980,
-    type: "Engineering & Technology",
-    programs: ["Civil Engineering", "Electrical Engineering", "Mechanical Engineering", "Computer Systems", "Mining Engineering"],
-    notable: "Premier engineering university of Khyber Pakhtunkhwa",
-    featured: true,
-  },
-  {
-    name: "University of Peshawar",
-    shortName: "UoP",
-    province: "KPK", city: "Peshawar", sector: "Public", founded: 1950,
-    type: "Multi-Faculty",
-    programs: ["Psychology", "Chemistry", "Physics", "Political Science", "Economics", "Journalism", "Law"],
-  },
-  {
-    name: "Ghulam Ishaq Khan Institute",
-    shortName: "GIKI",
-    province: "KPK", city: "Topi (Swabi)", sector: "Private", founded: 1993,
-    type: "Engineering & Technology",
-    programs: ["Mechanical Engineering", "Electrical Engineering", "Computer Science", "Engineering Sciences", "Materials Engineering"],
-    ranking: "Top 5 Engineering Universities Pakistan",
-    notable: "Pakistan's most selective engineering university; residential campus; exceptional graduate outcomes",
-    featured: true,
-  },
-  {
-    name: "COMSATS University – Abbottabad Campus",
-    shortName: "COMSATS Abbottabad",
-    province: "KPK", city: "Abbottabad", sector: "Public", founded: 2001,
-    type: "Science, Technology, Engineering",
-    programs: ["Computer Science", "Civil Engineering", "Biosciences", "Electrical Engineering", "Management Sciences"],
-  },
-  {
-    name: "Abdul Wali Khan University Mardan",
-    shortName: "AWKUM",
-    province: "KPK", city: "Mardan", sector: "Public", founded: 2009,
-    type: "Multi-Faculty",
-    programs: ["Computer Science", "Business Administration", "Law", "Social Sciences", "Sciences"],
-  },
-  {
-    name: "Khushal Khan Khattak University",
-    shortName: "KKKUK",
-    province: "KPK", city: "Karak", sector: "Public", founded: 2013,
-    type: "Multi-Faculty",
-    programs: ["Computer Science", "Chemistry", "Physics", "Mathematics", "Management Sciences"],
-  },
-  {
-    name: "University of Malakand",
-    shortName: "UoM",
-    province: "KPK", city: "Dir (Lower)", sector: "Public", founded: 2001,
-    type: "Multi-Faculty",
-    programs: ["Computer Science", "Commerce", "Biotechnology", "Education", "Mathematics"],
-  },
-  {
-    name: "Bacha Khan University",
-    province: "KPK", city: "Charsadda", sector: "Public", founded: 2012,
-    type: "Science, Arts, Commerce",
-    programs: ["Chemistry", "Physics", "Botany", "English", "Economics", "Computer Science"],
-  },
-  {
-    name: "Gomal University",
-    province: "KPK", city: "Dera Ismail Khan", sector: "Public", founded: 1974,
-    type: "Multi-Faculty",
-    programs: ["Pharmacy", "Medical Technology", "Law", "Business", "Sciences"],
-  },
-  {
-    name: "University of Science and Technology Bannu",
-    shortName: "USTB",
-    province: "KPK", city: "Bannu", sector: "Public", founded: 2005,
-    type: "Science & Technology",
-    programs: ["Computer Science", "Chemistry", "Physics", "Mathematics", "Mining Engineering"],
-  },
-  {
-    name: "Hazara University",
-    province: "KPK", city: "Mansehra", sector: "Public", founded: 2002,
-    type: "Multi-Faculty",
-    programs: ["Botany", "Zoology", "Chemistry", "Computer Science", "Commerce", "Tourism"],
-  },
-
-  // ── BALOCHISTAN ─────────────────────────────────────────────
-  {
-    name: "University of Balochistan",
-    shortName: "UoB",
-    province: "Balochistan", city: "Quetta", sector: "Public", founded: 1970,
-    type: "Multi-Faculty",
-    programs: ["Computer Science", "Law", "Economics", "Geology", "Commerce", "Education", "Social Sciences"],
-    notable: "Largest and oldest university in Balochistan",
-    featured: true,
-  },
-  {
-    name: "Balochistan University of Engineering and Technology",
-    shortName: "BUET Khuzdar",
-    province: "Balochistan", city: "Khuzdar", sector: "Public", founded: 2004,
-    type: "Engineering & Technology",
-    programs: ["Civil Engineering", "Mechanical Engineering", "Electrical Engineering", "Mining Engineering", "Computer Systems"],
-    notable: "Primary engineering university serving Balochistan",
-    featured: true,
-  },
-  {
-    name: "Sardar Bahadur Khan Women's University",
-    shortName: "SBKWU",
-    province: "Balochistan", city: "Quetta", sector: "Public", founded: 2004,
-    type: "Multi-Faculty (Women's)",
-    programs: ["Education", "Social Sciences", "Computer Science", "Home Economics", "Chemistry", "Business"],
-  },
-  {
-    name: "Lasbela University of Agriculture, Water & Marine Sciences",
-    shortName: "LUAWMS",
-    province: "Balochistan", city: "Uthal", sector: "Public", founded: 2005,
-    type: "Agriculture, Marine Sciences",
-    programs: ["Agriculture", "Marine Sciences", "Fisheries", "Computer Science", "Environmental Sciences"],
-  },
-  {
-    name: "University of Turbat",
-    province: "Balochistan", city: "Turbat", sector: "Public", founded: 2012,
-    type: "Multi-Faculty",
-    programs: ["Computer Science", "Education", "Chemistry", "Mathematics", "Social Sciences"],
-  },
-  {
-    name: "University of Loralai",
-    province: "Balochistan", city: "Loralai", sector: "Public", founded: 2012,
-    type: "Multi-Faculty",
-    programs: ["Computer Science", "Economics", "Mathematics", "English", "Pakistan Studies"],
-  },
-  {
-    name: "Balochistan University of Information Technology, Engineering & Management Sciences",
-    shortName: "BUITEMS",
-    province: "Balochistan", city: "Quetta", sector: "Public", founded: 2002,
-    type: "IT, Engineering, Business",
-    programs: ["Computer Science", "Software Engineering", "Business Administration", "Civil Engineering", "Mining Engineering"],
-    featured: true,
-  },
-
-  // ── ISLAMABAD (ICT) ─────────────────────────────────────────
-  {
-    name: "National University of Sciences and Technology",
-    shortName: "NUST",
-    province: "Islamabad (ICT)", city: "Islamabad", sector: "Public", founded: 1991,
-    type: "Engineering, Science, Business, Medicine",
-    programs: ["Computer Science", "Electrical Engineering", "Mechanical Engineering", "Business", "Biomedical Engineering", "MBBS", "Architecture"],
-    ranking: "#1 Public University Pakistan | Top 500 Globally (QS)",
-    notable: "Pakistan's highest-ranked public university; world-class research; NUST is a benchmark for STEM",
-    featured: true,
-  },
-  {
-    name: "COMSATS University Islamabad",
-    shortName: "COMSATS Islamabad",
-    province: "Islamabad (ICT)", city: "Islamabad", sector: "Public", founded: 1998,
-    type: "Science, Technology, Engineering, Management",
-    programs: ["Computer Science", "Software Engineering", "Electrical Engineering", "Biosciences", "Business", "Mathematics"],
-    notable: "One of Pakistan's largest multi-campus universities",
-    featured: true,
-  },
-  {
-    name: "Quaid-i-Azam University",
-    shortName: "QAU",
-    province: "Islamabad (ICT)", city: "Islamabad", sector: "Public", founded: 1967,
-    type: "Natural Sciences, Social Sciences, Management",
-    programs: ["Physics", "Chemistry", "Mathematics", "Biochemistry", "Economics", "International Relations", "Psychology"],
-    ranking: "Top Research University Pakistan",
-    notable: "Pakistan's leading research-focused institution in natural & social sciences",
-    featured: true,
-  },
-  {
-    name: "Pakistan Institute of Engineering and Applied Sciences",
-    shortName: "PIEAS",
-    province: "Islamabad (ICT)", city: "Islamabad", sector: "Public", founded: 1967,
-    type: "Nuclear, Engineering, Applied Sciences",
-    programs: ["Nuclear Engineering", "Electrical Engineering", "Mechanical Engineering", "Computer Science", "Physics", "Chemical Engineering"],
-    ranking: "Top 5 Engineering Pakistan",
-    notable: "100% free education; only admits top 250 students nationally; associated with PAEC",
-    featured: true,
-  },
-  {
-    name: "International Islamic University Islamabad",
-    shortName: "IIUI",
-    province: "Islamabad (ICT)", city: "Islamabad", sector: "Public", founded: 1980,
-    type: "Islamic Studies, Law, Social Sciences, Engineering",
-    programs: ["Islamic Studies", "Shariah & Law", "Economics", "Computer Science", "Engineering", "Education"],
-    notable: "Pakistan's largest Islamic university; strong Islamic finance and law programmes",
-  },
-  {
-    name: "Air University",
-    province: "Islamabad (ICT)", city: "Islamabad", sector: "Public", founded: 2002,
-    type: "Engineering, Business, Cybersecurity",
-    programs: ["Avionics Engineering", "Electrical Engineering", "Cybersecurity", "Business Administration", "Computer Science"],
-    notable: "Pakistan Air Force-affiliated; top cybersecurity and aerospace engineering",
-    featured: true,
-  },
-  {
-    name: "Bahria University Islamabad",
-    shortName: "Bahria University",
-    province: "Islamabad (ICT)", city: "Islamabad", sector: "Public", founded: 2000,
-    type: "Engineering, Business, Computing, Earth Sciences",
-    programs: ["Computer Science", "Electrical Engineering", "Earth Sciences", "Business Administration", "Marine Sciences"],
-    notable: "Pakistan Navy-affiliated; known for earth sciences and marine programmes",
-  },
-  {
-    name: "National University of Modern Languages",
-    shortName: "NUML",
-    province: "Islamabad (ICT)", city: "Islamabad", sector: "Public", founded: 1969,
-    type: "Languages, Business, IT, Social Sciences",
-    programs: ["English", "Chinese", "Arabic", "Persian", "Business Administration", "Computer Science", "Mass Communication"],
-  },
-  {
-    name: "Institute of Space Technology",
-    shortName: "IST",
-    province: "Islamabad (ICT)", city: "Islamabad", sector: "Public", founded: 2002,
-    type: "Space, Aerospace, Engineering",
-    programs: ["Aerospace Engineering", "Avionics", "Remote Sensing & GIS", "Electrical Engineering", "Computer Science"],
-    notable: "Pakistan's only dedicated space technology university; affiliated with SUPARCO",
-    featured: true,
-  },
-  {
-    name: "Riphah International University",
-    province: "Islamabad (ICT)", city: "Islamabad", sector: "Private", founded: 2002,
-    type: "Medical, Pharmacy, Business, Engineering",
-    programs: ["MBBS", "Pharmacy", "Physiotherapy", "Business Administration", "Computer Science", "Electrical Engineering"],
-  },
-
-  // ── AJK ─────────────────────────────────────────────────────
-  {
-    name: "University of Azad Jammu & Kashmir",
-    shortName: "UAJK",
-    province: "AJK", city: "Muzaffarabad", sector: "Public", founded: 1980,
-    type: "Multi-Faculty",
-    programs: ["Computer Science", "Education", "Social Sciences", "Sciences", "Commerce", "Law"],
-    notable: "Main university serving Azad Kashmir; multiple sub-campuses",
-    featured: true,
-  },
-  {
-    name: "Mirpur University of Science and Technology",
-    shortName: "MUST",
-    province: "AJK", city: "Mirpur", sector: "Public", founded: 2008,
-    type: "Science & Technology",
-    programs: ["Computer Science", "Electrical Engineering", "Civil Engineering", "Business Administration", "Mathematics"],
-  },
-
-  // ── GILGIT-BALTISTAN ────────────────────────────────────────
-  {
-    name: "University of Gilgit-Baltistan",
-    shortName: "UGB",
-    province: "Gilgit-Baltistan", city: "Gilgit", sector: "Public", founded: 2015,
-    type: "Multi-Faculty",
-    programs: ["Computer Science", "Education", "Chemistry", "Physics", "Management Sciences", "Disaster Management"],
-    notable: "Main university serving Gilgit-Baltistan region",
-    featured: true,
-  },
-  {
-    name: "Karakorum International University",
-    shortName: "KIU",
-    province: "Gilgit-Baltistan", city: "Gilgit", sector: "Public", founded: 2002,
-    type: "Multi-Faculty",
-    programs: ["Computer Science", "Business Administration", "Social Sciences", "Sciences", "Tourism", "Environmental Sciences"],
-    featured: true,
-  },
+const CATEGORIES: Category[] = [
+  "General", "Engineering & Technology", "Medical & Health Sciences",
+  "Agriculture & Veterinary", "Business & Management", "Computing & IT",
+  "Arts & Design", "Education", "Islamic Studies", "Law",
 ];
 
-const SECTOR_OPTIONS = ["All", "Public", "Private"] as const;
-
 export default function Universities() {
-  const [selectedProvince, setSelectedProvince] = useState<Province | "All">("All");
-  const [selectedSector, setSelectedSector] = useState<"All" | "Public" | "Private">("All");
   const [search, setSearch] = useState("");
+  const [province, setProvince] = useState<Province | "All">("All");
+  const [sector, setSector] = useState<Sector | "All">("All");
+  const [category, setCategory] = useState<Category | "All">("All");
+  const [showFilters, setShowFilters] = useState(false);
 
-  const filtered = UNIVERSITIES.filter((u) => {
-    const provinceMatch = selectedProvince === "All" || u.province === selectedProvince;
-    const sectorMatch = selectedSector === "All" || u.sector === selectedSector;
-    const searchMatch = search === "" ||
-      u.name.toLowerCase().includes(search.toLowerCase()) ||
-      (u.shortName?.toLowerCase().includes(search.toLowerCase())) ||
-      u.city.toLowerCase().includes(search.toLowerCase());
-    return provinceMatch && sectorMatch && searchMatch;
-  });
+  const filtered = useMemo(() => {
+    return UNIVERSITIES.filter((u) => {
+      if (province !== "All" && u.province !== province) return false;
+      if (sector !== "All" && u.sector !== sector) return false;
+      if (category !== "All" && u.category !== category) return false;
+      if (search) {
+        const q = search.toLowerCase();
+        return u.name.toLowerCase().includes(q) || u.city.toLowerCase().includes(q);
+      }
+      return true;
+    });
+  }, [search, province, sector, category]);
 
-  const featured = filtered.filter(u => u.featured);
-  const rest = filtered.filter(u => !u.featured);
+  const provinceCount = (p: Province) => UNIVERSITIES.filter(u => u.province === p).length;
+  const activeFilters = [province !== "All", sector !== "All", category !== "All"].filter(Boolean).length;
 
-  const countByProvince = (p: Province) => UNIVERSITIES.filter(u => u.province === p).length;
+  const clearAll = () => { setProvince("All"); setSector("All"); setCategory("All"); setSearch(""); };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* Nav */}
-      <nav className="sticky top-0 z-50 bg-background/90 backdrop-blur-xl border-b border-border h-16 px-6 md:px-12 flex items-center justify-between">
+    <div className="min-h-screen bg-white text-slate-900">
+      {/* Top nav */}
+      <nav className="sticky top-0 z-50 bg-white border-b border-slate-200 h-14 px-4 md:px-8 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Link href="/">
-            <button className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-              <ArrowLeft className="w-4 h-4" />
-              <span className="text-sm font-medium">Back</span>
+            <button className="flex items-center gap-1.5 text-slate-500 hover:text-slate-900 transition-colors text-sm">
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back
             </button>
           </Link>
-          <div className="w-px h-5 bg-border mx-1" />
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-cyan-500 flex items-center justify-center text-white font-black text-xs">P</div>
-          <span className="font-extrabold tracking-tight">PathAI <span className="text-primary">360</span></span>
+          <span className="text-slate-200">|</span>
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-md bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black text-[10px]">P</div>
+            <span className="font-semibold text-sm tracking-tight text-slate-800">PathAI <span className="text-emerald-600">360</span></span>
+          </div>
         </div>
         <Link href="/assessment">
-          <Button size="sm" className="font-bold shadow-md shadow-primary/20">Start Assessment →</Button>
+          <Button size="sm" className="h-8 px-4 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700">Take Assessment</Button>
         </Link>
       </nav>
 
-      {/* Header */}
-      <section className="pt-16 pb-12 px-6 md:px-12 max-w-7xl mx-auto">
-        <div className="inline-flex items-center gap-2 mb-5 px-3 py-1.5 rounded-full bg-purple-500/10 text-purple-600 border border-purple-500/20 text-xs font-bold tracking-wide">
-          <Building2 className="w-3.5 h-3.5" />
-          HEC Recognized Universities
-        </div>
-        <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">
-          Universities Across <span className="text-primary">Pakistan</span>
+      {/* Page header */}
+      <header className="border-b border-slate-100 bg-slate-50/60 px-4 md:px-8 py-10 max-w-7xl mx-auto">
+        <p className="text-xs font-semibold text-emerald-600 tracking-widest uppercase mb-2">HEC Recognised Institutions</p>
+        <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2 tracking-tight">
+          Universities in Pakistan
         </h1>
-        <p className="text-muted-foreground text-lg max-w-2xl leading-relaxed">
-          All {UNIVERSITIES.length}+ HEC-recognized universities across all provinces and territories of Pakistan. Filter by province to find the right institution for you.
+        <p className="text-slate-500 text-sm max-w-xl">
+          Complete directory of {UNIVERSITIES.length} Higher Education Commission (HEC) recognised universities — public and private — across all provinces and territories.
         </p>
-
-        {/* Province stat pills */}
-        <div className="mt-8 flex flex-wrap gap-3">
-          {PROVINCES.map(p => {
-            const c = PROVINCE_COLORS[p];
-            return (
-              <div key={p} className={`flex items-center gap-2 px-3 py-1.5 rounded-full border ${c.bg} ${c.border}`}>
-                <span className={`w-2 h-2 rounded-full ${c.badge}`} />
-                <span className={`text-xs font-bold ${c.text}`}>{p}</span>
-                <span className={`text-xs font-medium ${c.text} opacity-70`}>{countByProvince(p)}</span>
-              </div>
-            );
-          })}
+        <div className="mt-6 flex flex-wrap gap-6 text-sm">
+          <Stat label="Total" value={UNIVERSITIES.length} />
+          <Stat label="Public" value={UNIVERSITIES.filter(u => u.sector === "Public").length} />
+          <Stat label="Private" value={UNIVERSITIES.filter(u => u.sector === "Private").length} />
+          <Stat label="Provinces" value={7} />
         </div>
-      </section>
+      </header>
 
-      {/* Province Filter */}
-      <section className="px-6 md:px-12 max-w-7xl mx-auto mb-6">
-        <div className="p-5 bg-card border border-border rounded-2xl space-y-4">
-          <div>
-            <p className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-3 flex items-center gap-1.5">
-              <MapPin className="w-3 h-3" /> Filter by Province / Territory
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={() => setSelectedProvince("All")}
-                className={`px-4 py-2 rounded-xl text-sm font-bold border transition-all ${selectedProvince === "All" ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/20" : "bg-background border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"}`}
-              >
-                All Provinces
+      {/* Search + filter bar */}
+      <div className="border-b border-slate-200 bg-white px-4 md:px-8 py-4 max-w-7xl mx-auto">
+        <div className="flex flex-col sm:flex-row gap-3">
+          {/* Search */}
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search university or city…"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="w-full pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 placeholder:text-slate-400"
+            />
+            {search && (
+              <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                <X className="w-3.5 h-3.5" />
               </button>
-              {PROVINCES.map(p => {
-                const c = PROVINCE_COLORS[p];
-                const active = selectedProvince === p;
-                return (
-                  <button
-                    key={p}
-                    onClick={() => setSelectedProvince(p)}
-                    className={`px-4 py-2 rounded-xl text-sm font-bold border transition-all ${active ? `${c.bg} ${c.text} ${c.border} shadow-sm` : "bg-background border-border text-muted-foreground hover:border-primary/30 hover:text-foreground"}`}
-                  >
-                    {p}
-                    <span className="ml-1.5 opacity-60 text-xs">({countByProvince(p)})</span>
-                  </button>
-                );
-              })}
+            )}
+          </div>
+          {/* Filter toggle */}
+          <button
+            onClick={() => setShowFilters(v => !v)}
+            className={`flex items-center gap-2 px-4 py-2 text-sm font-medium border rounded-lg transition-colors ${showFilters || activeFilters > 0 ? "border-emerald-500 text-emerald-700 bg-emerald-50" : "border-slate-200 text-slate-600 hover:border-slate-300 bg-white"}`}
+          >
+            <SlidersHorizontal className="w-4 h-4" />
+            Filters
+            {activeFilters > 0 && (
+              <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center">{activeFilters}</span>
+            )}
+            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showFilters ? "rotate-180" : ""}`} />
+          </button>
+          {activeFilters > 0 && (
+            <button onClick={clearAll} className="text-sm text-slate-500 hover:text-slate-700 underline underline-offset-2 whitespace-nowrap">Clear all</button>
+          )}
+        </div>
+
+        {/* Expanded filters */}
+        {showFilters && (
+          <div className="mt-4 space-y-4 pt-4 border-t border-slate-100">
+            {/* Province */}
+            <div>
+              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Province / Territory</p>
+              <div className="flex flex-wrap gap-1.5">
+                <FilterPill active={province === "All"} onClick={() => setProvince("All")}>All Provinces</FilterPill>
+                {PROVINCES.map(p => (
+                  <FilterPill key={p} active={province === p} onClick={() => setProvince(p)}>
+                    {p} <span className="opacity-50">({provinceCount(p)})</span>
+                  </FilterPill>
+                ))}
+              </div>
+            </div>
+            {/* Sector + Category */}
+            <div className="flex flex-col sm:flex-row gap-4">
+              <div>
+                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Sector</p>
+                <div className="flex gap-1.5">
+                  {(["All", "Public", "Private"] as const).map(s => (
+                    <FilterPill key={s} active={sector === s} onClick={() => setSector(s)}>{s === "All" ? "All Sectors" : s}</FilterPill>
+                  ))}
+                </div>
+              </div>
+              <div className="flex-1">
+                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Category</p>
+                <div className="flex flex-wrap gap-1.5">
+                  <FilterPill active={category === "All"} onClick={() => setCategory("All")}>All</FilterPill>
+                  {CATEGORIES.map(c => (
+                    <FilterPill key={c} active={category === c} onClick={() => setCategory(c)}>{c}</FilterPill>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
+        )}
+      </div>
 
-          <div className="flex flex-col sm:flex-row gap-3">
-            {/* Search */}
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <input
-                type="text"
-                placeholder="Search university or city…"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
-              />
+      {/* Results */}
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-6">
+        {/* Results count + sort */}
+        <div className="flex items-center justify-between mb-4">
+          <p className="text-sm text-slate-500">
+            Showing <span className="font-semibold text-slate-800">{filtered.length}</span> of {UNIVERSITIES.length} universities
+            {province !== "All" && <span> in <span className="font-medium text-slate-800">{province}</span></span>}
+          </p>
+        </div>
+
+        {filtered.length === 0 ? (
+          <div className="text-center py-24">
+            <p className="text-slate-400 font-medium">No universities match your search. Try adjusting filters.</p>
+            <button onClick={clearAll} className="mt-3 text-sm text-emerald-600 hover:underline">Clear all filters</button>
+          </div>
+        ) : (
+          <>
+            {/* Desktop table */}
+            <div className="hidden md:block border border-slate-200 rounded-xl overflow-hidden">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-200">
+                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider w-8">#</th>
+                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">University</th>
+                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">City</th>
+                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Province</th>
+                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Est.</th>
+                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Sector</th>
+                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Category</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filtered.map((u, i) => (
+                    <tr key={u.name} className="hover:bg-slate-50/70 transition-colors group">
+                      <td className="px-4 py-3 text-slate-300 font-mono text-xs">{i + 1}</td>
+                      <td className="px-4 py-3">
+                        <span className="font-medium text-slate-900 group-hover:text-emerald-700 transition-colors">{u.name}</span>
+                      </td>
+                      <td className="px-4 py-3 text-slate-500">{u.city}</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">{u.province}</td>
+                      <td className="px-4 py-3 text-slate-400 font-mono text-xs">{u.established}</td>
+                      <td className="px-4 py-3">
+                        <SectorBadge sector={u.sector} />
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="text-xs text-slate-500">{u.category}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            {/* Sector filter */}
-            <div className="flex gap-2">
-              {SECTOR_OPTIONS.map(s => (
-                <button
-                  key={s}
-                  onClick={() => setSelectedSector(s)}
-                  className={`px-4 py-2 rounded-lg text-sm font-bold border transition-all ${selectedSector === s ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border text-muted-foreground hover:text-foreground"}`}
-                >
-                  {s}
-                </button>
+
+            {/* Mobile cards */}
+            <div className="md:hidden space-y-2">
+              {filtered.map((u, i) => (
+                <div key={u.name} className="border border-slate-200 rounded-xl p-4 bg-white">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <span className="text-[10px] font-mono text-slate-300 mr-2">{i + 1}</span>
+                      <p className="font-medium text-slate-900 text-sm leading-snug">{u.name}</p>
+                      <p className="text-xs text-slate-400 mt-0.5">{u.city} · {u.province} · Est. {u.established}</p>
+                    </div>
+                    <SectorBadge sector={u.sector} />
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-2">{u.category}</p>
+                </div>
               ))}
             </div>
-          </div>
-        </div>
-        <p className="mt-3 text-xs text-muted-foreground">
-          Showing <span className="font-bold text-foreground">{filtered.length}</span> of {UNIVERSITIES.length} universities
-          {selectedProvince !== "All" && <span> in <span className="font-bold text-foreground">{selectedProvince}</span></span>}
-        </p>
-      </section>
+          </>
+        )}
+      </div>
 
-      {/* Featured */}
-      {featured.length > 0 && (
-        <section className="px-6 md:px-12 max-w-7xl mx-auto mb-10">
-          <h2 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-4 flex items-center gap-2">
-            <GraduationCap className="w-3.5 h-3.5 text-primary" /> Featured / Top Ranked
-          </h2>
-          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {featured.map(u => (
-              <UniversityCard key={u.name} u={u} featured />
+      {/* Province breakdown */}
+      <div className="max-w-7xl mx-auto px-4 md:px-8 pb-16">
+        <div className="border border-slate-200 rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-100 bg-slate-50">
+            <h2 className="text-sm font-semibold text-slate-700">Universities by Province</h2>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 divide-x divide-y divide-slate-100">
+            {PROVINCES.map(p => (
+              <button
+                key={p}
+                onClick={() => { setProvince(province === p ? "All" : p); setShowFilters(true); }}
+                className={`p-4 text-left hover:bg-slate-50 transition-colors ${province === p ? "bg-emerald-50" : ""}`}
+              >
+                <p className={`text-xl font-bold ${province === p ? "text-emerald-600" : "text-slate-800"}`}>{provinceCount(p)}</p>
+                <p className="text-xs text-slate-400 mt-0.5 leading-tight">{p}</p>
+              </button>
             ))}
           </div>
-        </section>
-      )}
-
-      {/* Rest */}
-      {rest.length > 0 && (
-        <section className="px-6 md:px-12 max-w-7xl mx-auto mb-20">
-          {featured.length > 0 && (
-            <h2 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-4">All Universities</h2>
-          )}
-          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {rest.map(u => (
-              <UniversityCard key={u.name} u={u} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {filtered.length === 0 && (
-        <div className="px-6 md:px-12 max-w-7xl mx-auto mb-20 text-center py-24 text-muted-foreground">
-          <Building2 className="w-12 h-12 mx-auto mb-4 opacity-30" />
-          <p className="font-medium">No universities found. Try adjusting your filters or search.</p>
         </div>
-      )}
+      </div>
 
       {/* CTA */}
-      <section className="px-6 md:px-12 max-w-4xl mx-auto mb-16">
-        <div className="bg-gradient-to-br from-primary/5 to-cyan-500/5 border border-primary/20 rounded-2xl p-8 text-center">
-          <h2 className="text-2xl font-black tracking-tight mb-3">Find Your Best-Fit University with AI</h2>
-          <p className="text-muted-foreground mb-6">Take PathAI 360's assessment and get matched to the right universities based on your personality, aptitude, and career goals.</p>
+      <div className="border-t border-slate-100 bg-slate-50">
+        <div className="max-w-3xl mx-auto px-4 md:px-8 py-14 text-center">
+          <p className="text-xs font-semibold text-emerald-600 uppercase tracking-widest mb-3">AI-powered matching</p>
+          <h2 className="text-2xl font-bold text-slate-900 mb-3 tracking-tight">Find your best-fit university</h2>
+          <p className="text-slate-500 text-sm mb-6">Take PathAI 360's 18-minute assessment and get matched to the right university based on your personality, aptitude, and career goals.</p>
           <Link href="/assessment">
-            <Button size="lg" className="font-bold shadow-lg shadow-primary/20">Start Free Assessment →</Button>
+            <Button className="bg-emerald-600 hover:bg-emerald-700 font-semibold px-6">Start Free Assessment →</Button>
           </Link>
         </div>
-      </section>
+      </div>
 
       {/* Footer */}
-      <footer className="border-t border-border py-8 px-6 md:px-12 bg-muted/30 flex flex-col md:flex-row justify-between items-center gap-4">
+      <footer className="border-t border-slate-200 py-6 px-4 md:px-8 flex flex-col sm:flex-row justify-between items-center gap-3">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-primary to-cyan-500 flex items-center justify-center text-white font-black text-[10px]">P</div>
-          <span className="text-sm font-medium text-muted-foreground">PathAI 360 © 2026</span>
+          <div className="w-5 h-5 rounded bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black text-[9px]">P</div>
+          <span className="text-xs text-slate-400">PathAI 360 © 2026</span>
         </div>
-        <div className="flex gap-6 text-sm font-medium text-muted-foreground">
-          <Link href="/"><span className="hover:text-foreground cursor-pointer">Home</span></Link>
-          <Link href="/scholarships"><span className="hover:text-foreground cursor-pointer">Scholarships</span></Link>
+        <div className="flex gap-5 text-xs text-slate-400">
+          <Link href="/"><span className="hover:text-slate-700 cursor-pointer">Home</span></Link>
+          <Link href="/scholarships"><span className="hover:text-slate-700 cursor-pointer">Scholarships</span></Link>
+          <Link href="/assessment"><span className="hover:text-slate-700 cursor-pointer">Assessment</span></Link>
         </div>
       </footer>
     </div>
   );
 }
 
-function UniversityCard({ u, featured }: { u: University; featured?: boolean }) {
-  const c = PROVINCE_COLORS[u.province];
+function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className={`bg-card border rounded-2xl p-5 flex flex-col transition-all hover:shadow-md hover:-translate-y-0.5 ${featured ? "border-primary/25 shadow-sm shadow-primary/5" : "border-border"}`}>
-      <div className="flex items-start justify-between gap-2 mb-3">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-            <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${c.bg} ${c.text} ${c.border}`}>{u.province}</span>
-            <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${u.sector === "Public" ? "bg-primary/10 text-primary border-primary/20" : "bg-purple-500/10 text-purple-600 border-purple-500/20"}`}>{u.sector}</span>
-            {featured && <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20">★ Top Ranked</span>}
-          </div>
-          <h3 className="font-bold text-sm leading-snug">{u.shortName || u.name}</h3>
-          {u.shortName && <p className="text-[11px] text-muted-foreground mt-0.5 leading-tight">{u.name}</p>}
-        </div>
-      </div>
-
-      <div className="flex items-center gap-1.5 mb-2">
-        <MapPin className="w-3 h-3 text-muted-foreground shrink-0" />
-        <span className="text-xs text-muted-foreground">{u.city} · Est. {u.founded}</span>
-      </div>
-
-      {u.ranking && (
-        <div className="mb-2 px-2.5 py-1 bg-amber-500/8 border border-amber-500/20 rounded-lg">
-          <p className="text-[11px] font-bold text-amber-600">{u.ranking}</p>
-        </div>
-      )}
-
-      {u.notable && (
-        <p className="text-xs text-muted-foreground leading-relaxed mb-3 line-clamp-2">{u.notable}</p>
-      )}
-
-      <div className="mt-auto">
-        <div className="flex items-center gap-1 mb-2">
-          <BookOpen className="w-3 h-3 text-muted-foreground" />
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Key Programs</span>
-        </div>
-        <div className="flex flex-wrap gap-1">
-          {u.programs.slice(0, 4).map(p => (
-            <span key={p} className="px-2 py-0.5 bg-muted/60 rounded-full text-[10px] font-medium text-muted-foreground">{p}</span>
-          ))}
-          {u.programs.length > 4 && (
-            <span className="px-2 py-0.5 bg-muted/60 rounded-full text-[10px] font-medium text-muted-foreground">+{u.programs.length - 4} more</span>
-          )}
-        </div>
-      </div>
+    <div>
+      <p className="text-xl font-bold text-slate-900">{value.toLocaleString()}</p>
+      <p className="text-xs text-slate-400 mt-0.5">{label}</p>
     </div>
+  );
+}
+
+function SectorBadge({ sector }: { sector: Sector }) {
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold ${sector === "Public" ? "bg-blue-50 text-blue-600" : "bg-slate-100 text-slate-600"}`}>
+      {sector}
+    </span>
+  );
+}
+
+function FilterPill({ children, active, onClick }: { children: React.ReactNode; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`px-3 py-1 rounded-full text-xs font-medium border transition-all ${active ? "bg-emerald-600 text-white border-emerald-600" : "bg-white border-slate-200 text-slate-600 hover:border-slate-400"}`}
+    >
+      {children}
+    </button>
   );
 }
