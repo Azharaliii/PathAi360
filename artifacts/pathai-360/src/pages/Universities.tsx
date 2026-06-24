@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Search, SlidersHorizontal, ChevronDown, X } from "lucide-react";
+import { ArrowLeft, Search, SlidersHorizontal, ChevronDown, X, GitCompareArrows, Check, Plus, Minus } from "lucide-react";
 
 type Province = "Islamabad (ICT)" | "Punjab" | "Sindh" | "KPK" | "Balochistan" | "AJK" | "Gilgit-Baltistan";
 type Sector = "Public" | "Private";
@@ -198,6 +198,18 @@ export default function Universities() {
   const [sector, setSector] = useState<Sector | "All">("All");
   const [category, setCategory] = useState<Category | "All">("All");
   const [showFilters, setShowFilters] = useState(false);
+  const [compareList, setCompareList] = useState<University[]>([]);
+  const [showComparison, setShowComparison] = useState(false);
+
+  const toggleCompare = (u: University) => {
+    setCompareList(prev => {
+      const exists = prev.find(x => x.name === u.name);
+      if (exists) return prev.filter(x => x.name !== u.name);
+      if (prev.length >= 3) return prev;
+      return [...prev, u];
+    });
+  };
+  const isCompared = (u: University) => compareList.some(x => x.name === u.name);
 
   const filtered = useMemo(() => {
     return UNIVERSITIES.filter((u) => {
@@ -333,12 +345,13 @@ export default function Universities() {
 
       {/* Results */}
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-6">
-        {/* Results count + sort */}
+        {/* Results count */}
         <div className="flex items-center justify-between mb-4">
           <p className="text-sm text-slate-500">
             Showing <span className="font-semibold text-slate-800">{filtered.length}</span> of {UNIVERSITIES.length} universities
             {province !== "All" && <span> in <span className="font-medium text-slate-800">{province}</span></span>}
           </p>
+          <p className="text-xs text-slate-400 hidden sm:block">Select up to 3 universities to compare</p>
         </div>
 
         {filtered.length === 0 ? (
@@ -360,45 +373,81 @@ export default function Universities() {
                     <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Est.</th>
                     <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Sector</th>
                     <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Category</th>
+                    <th className="px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider text-center w-24">Compare</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {filtered.map((u, i) => (
-                    <tr key={u.name} className="hover:bg-slate-50/70 transition-colors group">
-                      <td className="px-4 py-3 text-slate-300 font-mono text-xs">{i + 1}</td>
-                      <td className="px-4 py-3">
-                        <span className="font-medium text-slate-900 group-hover:text-emerald-700 transition-colors">{u.name}</span>
-                      </td>
-                      <td className="px-4 py-3 text-slate-500">{u.city}</td>
-                      <td className="px-4 py-3 text-slate-500 text-xs">{u.province}</td>
-                      <td className="px-4 py-3 text-slate-400 font-mono text-xs">{u.established}</td>
-                      <td className="px-4 py-3">
-                        <SectorBadge sector={u.sector} />
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="text-xs text-slate-500">{u.category}</span>
-                      </td>
-                    </tr>
-                  ))}
+                  {filtered.map((u, i) => {
+                    const selected = isCompared(u);
+                    const disabled = !selected && compareList.length >= 3;
+                    return (
+                      <tr key={u.name} className={`transition-colors group ${selected ? "bg-emerald-50/60" : "hover:bg-slate-50/70"}`}>
+                        <td className="px-4 py-3 text-slate-300 font-mono text-xs">{i + 1}</td>
+                        <td className="px-4 py-3">
+                          <span className={`font-medium transition-colors ${selected ? "text-emerald-700" : "text-slate-900 group-hover:text-emerald-700"}`}>{u.name}</span>
+                        </td>
+                        <td className="px-4 py-3 text-slate-500">{u.city}</td>
+                        <td className="px-4 py-3 text-slate-500 text-xs">{u.province}</td>
+                        <td className="px-4 py-3 text-slate-400 font-mono text-xs">{u.established}</td>
+                        <td className="px-4 py-3"><SectorBadge sector={u.sector} /></td>
+                        <td className="px-4 py-3"><span className="text-xs text-slate-500">{u.category}</span></td>
+                        <td className="px-4 py-3 text-center">
+                          <button
+                            onClick={() => toggleCompare(u)}
+                            disabled={disabled}
+                            title={disabled ? "Maximum 3 universities" : selected ? "Remove from comparison" : "Add to comparison"}
+                            className={`w-7 h-7 rounded-md border flex items-center justify-center mx-auto transition-all ${
+                              selected
+                                ? "bg-emerald-600 border-emerald-600 text-white"
+                                : disabled
+                                ? "border-slate-100 text-slate-200 cursor-not-allowed"
+                                : "border-slate-300 text-slate-400 hover:border-emerald-500 hover:text-emerald-600"
+                            }`}
+                          >
+                            {selected ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
 
             {/* Mobile cards */}
             <div className="md:hidden space-y-2">
-              {filtered.map((u, i) => (
-                <div key={u.name} className="border border-slate-200 rounded-xl p-4 bg-white">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex-1 min-w-0">
-                      <span className="text-[10px] font-mono text-slate-300 mr-2">{i + 1}</span>
-                      <p className="font-medium text-slate-900 text-sm leading-snug">{u.name}</p>
-                      <p className="text-xs text-slate-400 mt-0.5">{u.city} · {u.province} · Est. {u.established}</p>
+              {filtered.map((u, i) => {
+                const selected = isCompared(u);
+                const disabled = !selected && compareList.length >= 3;
+                return (
+                  <div key={u.name} className={`border rounded-xl p-4 transition-colors ${selected ? "border-emerald-300 bg-emerald-50/50" : "border-slate-200 bg-white"}`}>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <span className="text-[10px] font-mono text-slate-300 mr-2">{i + 1}</span>
+                        <p className={`font-medium text-sm leading-snug ${selected ? "text-emerald-700" : "text-slate-900"}`}>{u.name}</p>
+                        <p className="text-xs text-slate-400 mt-0.5">{u.city} · {u.province} · Est. {u.established}</p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <SectorBadge sector={u.sector} />
+                        <button
+                          onClick={() => toggleCompare(u)}
+                          disabled={disabled}
+                          className={`w-7 h-7 rounded-md border flex items-center justify-center transition-all ${
+                            selected
+                              ? "bg-emerald-600 border-emerald-600 text-white"
+                              : disabled
+                              ? "border-slate-100 text-slate-200 cursor-not-allowed"
+                              : "border-slate-300 text-slate-400"
+                          }`}
+                        >
+                          {selected ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
                     </div>
-                    <SectorBadge sector={u.sector} />
+                    <p className="text-[11px] text-slate-400 mt-2">{u.category}</p>
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-2">{u.category}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </>
         )}
@@ -437,8 +486,179 @@ export default function Universities() {
         </div>
       </div>
 
+      {/* Sticky comparison bar */}
+      {compareList.length > 0 && (
+        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white shadow-lg px-4 md:px-8 py-3">
+          <div className="max-w-7xl mx-auto flex items-center gap-3 flex-wrap">
+            <div className="flex items-center gap-2 shrink-0">
+              <GitCompareArrows className="w-4 h-4 text-emerald-600" />
+              <span className="text-sm font-semibold text-slate-800">Comparing</span>
+              <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center">{compareList.length}</span>
+              <span className="text-xs text-slate-400">of 3</span>
+            </div>
+            <div className="flex items-center gap-2 flex-1 flex-wrap">
+              {compareList.map(u => (
+                <div key={u.name} className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-full pl-3 pr-1.5 py-1">
+                  <span className="text-xs font-medium text-emerald-800 max-w-[160px] truncate">{u.name}</span>
+                  <button onClick={() => toggleCompare(u)} className="w-4 h-4 rounded-full bg-emerald-200 hover:bg-emerald-300 text-emerald-700 flex items-center justify-center transition-colors">
+                    <X className="w-2.5 h-2.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button onClick={() => setCompareList([])} className="text-xs text-slate-400 hover:text-slate-600 underline underline-offset-2">Clear</button>
+              <Button
+                onClick={() => setShowComparison(true)}
+                disabled={compareList.length < 2}
+                className="h-8 px-4 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40"
+              >
+                Compare {compareList.length < 2 ? `(need ${2 - compareList.length} more)` : "Now →"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Comparison modal */}
+      {showComparison && compareList.length >= 2 && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center p-4 pt-8 overflow-y-auto" onClick={() => setShowComparison(false)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl" onClick={e => e.stopPropagation()}>
+            {/* Modal header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <GitCompareArrows className="w-5 h-5 text-emerald-600" />
+                <h2 className="text-base font-bold text-slate-900">University Comparison</h2>
+                <span className="text-xs text-slate-400">{compareList.length} universities</span>
+              </div>
+              <button onClick={() => setShowComparison(false)} className="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Comparison table */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-slate-100">
+                    <th className="text-left px-6 py-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider w-36 bg-slate-50">Field</th>
+                    {compareList.map(u => (
+                      <th key={u.name} className="px-6 py-4 text-left min-w-[220px]">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="font-bold text-slate-900 text-sm leading-snug">{u.name}</p>
+                          <button onClick={() => { toggleCompare(u); if (compareList.length <= 2) setShowComparison(false); }} className="w-5 h-5 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-400 shrink-0 mt-0.5">
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    {
+                      label: "City",
+                      render: (u: University) => <span className="text-slate-700">{u.city}</span>,
+                      diff: compareList.map(u => u.city),
+                    },
+                    {
+                      label: "Province",
+                      render: (u: University) => <span className="text-slate-700">{u.province}</span>,
+                      diff: compareList.map(u => u.province),
+                    },
+                    {
+                      label: "Established",
+                      render: (u: University) => <span className="font-mono text-slate-700">{u.established}</span>,
+                      diff: compareList.map(u => String(u.established)),
+                    },
+                    {
+                      label: "Sector",
+                      render: (u: University) => <SectorBadge sector={u.sector} />,
+                      diff: compareList.map(u => u.sector),
+                    },
+                    {
+                      label: "Category",
+                      render: (u: University) => <span className="text-slate-700">{u.category}</span>,
+                      diff: compareList.map(u => u.category),
+                    },
+                    {
+                      label: "Age (years)",
+                      render: (u: University) => {
+                        const age = 2026 - u.established;
+                        const max = Math.max(...compareList.map(x => 2026 - x.established));
+                        const pct = Math.round((age / max) * 100);
+                        return (
+                          <div className="flex items-center gap-2">
+                            <div className="flex-1 bg-slate-100 rounded-full h-1.5 max-w-[100px]">
+                              <div className="bg-emerald-500 h-1.5 rounded-full" style={{ width: `${pct}%` }} />
+                            </div>
+                            <span className="text-slate-700 text-xs font-mono">{age} yrs</span>
+                          </div>
+                        );
+                      },
+                      diff: null,
+                    },
+                  ].map((row, ri) => {
+                    const allSame = row.diff ? new Set(row.diff).size === 1 : true;
+                    return (
+                      <tr key={ri} className={`border-b border-slate-50 ${ri % 2 === 0 ? "bg-white" : "bg-slate-50/40"}`}>
+                        <td className="px-6 py-4 bg-slate-50 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{row.label}</td>
+                        {compareList.map(u => (
+                          <td key={u.name} className={`px-6 py-4 ${!allSame && row.diff ? "bg-amber-50/40" : ""}`}>
+                            {row.render(u)}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Highlighted differences */}
+            {(() => {
+              const diffs: string[] = [];
+              if (new Set(compareList.map(u => u.sector)).size > 1) diffs.push("sector (Public vs Private)");
+              if (new Set(compareList.map(u => u.province)).size > 1) diffs.push("province");
+              if (new Set(compareList.map(u => u.category)).size > 1) diffs.push("category / specialisation");
+              return diffs.length > 0 ? (
+                <div className="px-6 py-4 border-t border-slate-100 bg-amber-50/60">
+                  <p className="text-xs text-amber-700">
+                    <span className="font-semibold">Key differences:</span> These universities differ in {diffs.join(", ")}.
+                    Highlighted rows indicate where they diverge.
+                  </p>
+                </div>
+              ) : (
+                <div className="px-6 py-4 border-t border-slate-100 bg-emerald-50/60">
+                  <p className="text-xs text-emerald-700">
+                    <span className="font-semibold">Very similar:</span> These universities share the same province, sector, and category.
+                  </p>
+                </div>
+              );
+            })()}
+
+            {/* Modal footer */}
+            <div className="px-6 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <button onClick={() => { setShowComparison(false); setCompareList([]); }} className="text-xs text-slate-400 hover:text-slate-600 underline underline-offset-2">
+                Clear & close
+              </button>
+              <div className="flex gap-3">
+                <button onClick={() => setShowComparison(false)} className="text-sm text-slate-600 hover:text-slate-800 font-medium">
+                  ← Back to list
+                </button>
+                <Link href="/assessment">
+                  <Button className="h-8 px-4 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700">
+                    Find my best match →
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Footer */}
-      <footer className="border-t border-slate-200 py-6 px-4 md:px-8 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <footer className={`border-t border-slate-200 py-6 px-4 md:px-8 flex flex-col sm:flex-row justify-between items-center gap-3 ${compareList.length > 0 ? "mb-16" : ""}`}>
         <div className="flex items-center gap-2">
           <div className="w-5 h-5 rounded bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black text-[9px]">P</div>
           <span className="text-xs text-slate-400">PathAI 360 © 2026</span>
