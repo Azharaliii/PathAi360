@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
+import RobotBg from "@/components/RobotBg";
 
 import Landing from "@/pages/Landing";
 import Assessment from "@/pages/Assessment";
@@ -37,7 +38,10 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
+          <RobotBg />
+          <div className="relative z-10">
+            <Router />
+          </div>
         </WouterRouter>
         <Toaster />
       </TooltipProvider>

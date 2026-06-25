@@ -320,10 +320,10 @@ const SCHOLARSHIPS: Scholarship[] = [
 ];
 
 const TYPE_COLORS: Record<Scholarship["type"], { bg: string; text: string; border: string }> = {
-  Government: { bg: "bg-primary/10", text: "text-primary", border: "border-primary/20" },
-  University: { bg: "bg-purple-500/10", text: "text-purple-600", border: "border-purple-500/20" },
-  International: { bg: "bg-cyan-500/10", text: "text-cyan-600", border: "border-cyan-500/20" },
-  Provincial: { bg: "bg-amber-500/10", text: "text-amber-600", border: "border-amber-500/20" },
+  Government: { bg: "bg-teal-500/10", text: "text-teal-400", border: "border-teal-500/20" },
+  University: { bg: "bg-purple-500/10", text: "text-purple-400", border: "border-purple-500/20" },
+  International: { bg: "bg-cyan-500/10", text: "text-cyan-400", border: "border-cyan-500/20" },
+  Provincial: { bg: "bg-amber-500/10", text: "text-amber-400", border: "border-amber-500/20" },
 };
 
 const LEVEL_OPTIONS = ["All Levels", "Undergraduate", "Postgraduate", "PhD"] as const;
@@ -353,63 +353,56 @@ export default function Scholarships() {
   const rest = filtered.filter((s) => !s.featured);
 
   function handleProgrammeChip(prog: string) {
-    if (selectedProgramme === prog) {
-      setSelectedProgramme("");
-    } else {
-      setSelectedProgramme(prog);
-      setProgrammeQuery("");
-    }
+    if (selectedProgramme === prog) { setSelectedProgramme(""); }
+    else { setSelectedProgramme(prog); setProgrammeQuery(""); }
   }
 
-  function clearProgramme() {
-    setSelectedProgramme("");
-    setProgrammeQuery("");
-  }
+  function clearProgramme() { setSelectedProgramme(""); setProgrammeQuery(""); }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen text-gray-100">
       {/* Nav */}
-      <nav className="sticky top-0 z-50 bg-background/90 backdrop-blur-xl border-b border-border h-16 px-6 md:px-12 flex items-center justify-between">
+      <nav className="sticky top-0 z-50 bg-[#070e1a]/90 backdrop-blur-xl border-b border-white/[0.07] h-16 px-6 md:px-12 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Link href="/">
-            <button className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+            <button className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors">
               <ArrowLeft className="w-4 h-4" />
               <span className="text-sm font-medium">Back</span>
             </button>
           </Link>
-          <div className="w-px h-5 bg-border mx-1" />
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-cyan-500 flex items-center justify-center text-white font-black text-xs">P</div>
-          <span className="font-extrabold tracking-tight">PathAI <span className="text-primary">360</span></span>
+          <div className="w-px h-5 bg-white/10 mx-1" />
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center text-black font-black text-xs">P</div>
+          <span className="font-extrabold tracking-tight text-white">PathAI <span className="text-teal-400">360</span></span>
         </div>
         <Link href="/assessment">
-          <Button size="sm" className="font-bold shadow-md shadow-primary/20">Start Assessment →</Button>
+          <Button size="sm" className="font-bold bg-teal-500 hover:bg-teal-400 text-black shadow-md shadow-teal-500/20">Start Assessment →</Button>
         </Link>
       </nav>
 
       {/* Header */}
       <section className="pt-16 pb-12 px-6 md:px-12 max-w-6xl mx-auto">
-        <div className="inline-flex items-center gap-2 mb-5 px-3 py-1.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-bold tracking-wide">
+        <div className="inline-flex items-center gap-2 mb-5 px-3 py-1.5 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20 text-xs font-bold tracking-wide">
           <GraduationCap className="w-3.5 h-3.5" />
           Pakistan's Best Scholarships
         </div>
-        <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">
-          Scholarships for <span className="text-primary">Pakistani Students</span>
+        <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4 text-white">
+          Scholarships for <span className="text-teal-400">Pakistani Students</span>
         </h1>
-        <p className="text-muted-foreground text-lg max-w-2xl leading-relaxed">
+        <p className="text-gray-400 text-lg max-w-2xl leading-relaxed">
           Explore {SCHOLARSHIPS.length}+ scholarships from HEC, top Pakistani universities, provincial governments, and international bodies — covering undergraduate to PhD.
         </p>
 
         {/* Stats */}
         <div className="mt-8 flex flex-wrap gap-6">
           {[
-            { label: "HEC Scholarships", val: SCHOLARSHIPS.filter(s => s.provider.includes("HEC")).length, color: "text-primary" },
-            { label: "International Awards", val: SCHOLARSHIPS.filter(s => s.type === "International").length, color: "text-cyan-500" },
-            { label: "University Scholarships", val: SCHOLARSHIPS.filter(s => s.type === "University").length, color: "text-purple-500" },
-            { label: "Provincial Funds", val: SCHOLARSHIPS.filter(s => s.type === "Provincial").length, color: "text-amber-500" },
+            { label: "HEC Scholarships", val: SCHOLARSHIPS.filter(s => s.provider.includes("HEC")).length, color: "text-teal-400" },
+            { label: "International Awards", val: SCHOLARSHIPS.filter(s => s.type === "International").length, color: "text-cyan-400" },
+            { label: "University Scholarships", val: SCHOLARSHIPS.filter(s => s.type === "University").length, color: "text-purple-400" },
+            { label: "Provincial Funds", val: SCHOLARSHIPS.filter(s => s.type === "Provincial").length, color: "text-amber-400" },
           ].map(s => (
             <div key={s.label} className="flex items-center gap-2">
               <span className={`text-2xl font-black ${s.color}`}>{s.val}</span>
-              <span className="text-sm text-muted-foreground font-medium">{s.label}</span>
+              <span className="text-sm text-gray-500 font-medium">{s.label}</span>
             </div>
           ))}
         </div>
@@ -417,14 +410,14 @@ export default function Scholarships() {
 
       {/* Programme Search */}
       <section className="px-6 md:px-12 max-w-6xl mx-auto mb-6">
-        <div className="bg-card border border-border rounded-2xl p-5 md:p-6">
+        <div className="bg-[#0d1a2a]/90 backdrop-blur-sm border border-white/[0.07] rounded-2xl p-5 md:p-6">
           <div className="flex items-center gap-2 mb-3">
-            <BookOpen className="w-4 h-4 text-primary" />
-            <span className="text-sm font-bold text-foreground">Find by Field of Study</span>
+            <BookOpen className="w-4 h-4 text-teal-400" />
+            <span className="text-sm font-bold text-white">Find by Field of Study</span>
             {activeProgramme && (
-              <span className="ml-auto flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold border border-primary/20">
+              <span className="ml-auto flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-500/10 text-teal-400 text-xs font-semibold border border-teal-500/20">
                 {filtered.length} scholarship{filtered.length !== 1 ? "s" : ""} for "{activeProgramme}"
-                <button onClick={clearProgramme} className="hover:text-primary/60 transition-colors">
+                <button onClick={clearProgramme} className="hover:text-teal-300 transition-colors">
                   <X className="w-3 h-3" />
                 </button>
               </span>
@@ -433,22 +426,22 @@ export default function Scholarships() {
 
           {/* Search input */}
           <div className="relative mb-4">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
             <input
               type="text"
               value={programmeQuery}
               onChange={e => { setProgrammeQuery(e.target.value); setSelectedProgramme(""); }}
               placeholder="e.g. Computer Science, Medicine, Law, Agriculture..."
-              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-white/[0.07] bg-white/[0.04] text-gray-200 text-sm placeholder:text-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500/50 transition-all"
             />
             {programmeQuery && (
-              <button onClick={clearProgramme} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
+              <button onClick={clearProgramme} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors">
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
 
-          {/* Popular programme chips */}
+          {/* Programme chips */}
           <div className="flex flex-wrap gap-2">
             {ALL_PROGRAMMES.map(prog => {
               const matchCount = SCHOLARSHIPS.filter(s => s.programmes.includes(prog)).length;
@@ -457,10 +450,10 @@ export default function Scholarships() {
                 <button
                   key={prog}
                   onClick={() => handleProgrammeChip(prog)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${isActive ? "bg-primary text-white border-primary shadow-sm shadow-primary/20" : "bg-background border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"}`}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${isActive ? "bg-teal-500 text-black border-teal-500 shadow-sm shadow-teal-500/20" : "bg-white/[0.04] border-white/[0.07] text-gray-400 hover:border-teal-500/40 hover:text-gray-200"}`}
                 >
                   {prog}
-                  <span className={`text-[10px] font-bold ${isActive ? "text-white/70" : "text-muted-foreground"}`}>{matchCount}</span>
+                  <span className={`text-[10px] font-bold ${isActive ? "text-black/70" : "text-gray-600"}`}>{matchCount}</span>
                 </button>
               );
             })}
@@ -472,41 +465,41 @@ export default function Scholarships() {
       <section className="px-6 md:px-12 max-w-6xl mx-auto mb-10">
         <div className="flex flex-wrap gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Level:</span>
+            <span className="text-xs font-bold uppercase tracking-widest text-gray-500">Level:</span>
             {LEVEL_OPTIONS.map(l => (
               <button
                 key={l}
                 onClick={() => setSelectedLevel(l)}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${selectedLevel === l ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"}`}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${selectedLevel === l ? "bg-teal-500 text-black border-teal-500" : "bg-white/[0.04] border-white/[0.07] text-gray-400 hover:border-teal-500/40 hover:text-gray-200"}`}
               >
                 {l}
               </button>
             ))}
           </div>
           <div className="flex items-center gap-2 mt-2 sm:mt-0">
-            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Type:</span>
+            <span className="text-xs font-bold uppercase tracking-widest text-gray-500">Type:</span>
             {TYPE_OPTIONS.map(t => (
               <button
                 key={t}
                 onClick={() => setSelectedType(t)}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${selectedType === t ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"}`}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${selectedType === t ? "bg-teal-500 text-black border-teal-500" : "bg-white/[0.04] border-white/[0.07] text-gray-400 hover:border-teal-500/40 hover:text-gray-200"}`}
               >
                 {t}
               </button>
             ))}
           </div>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">
-          Showing <span className="font-bold text-foreground">{filtered.length}</span> scholarship{filtered.length !== 1 ? "s" : ""}
-          {activeProgramme && <span className="text-primary font-semibold"> for {activeProgramme}</span>}
+        <p className="mt-3 text-xs text-gray-500">
+          Showing <span className="font-bold text-gray-200">{filtered.length}</span> scholarship{filtered.length !== 1 ? "s" : ""}
+          {activeProgramme && <span className="text-teal-400 font-semibold"> for {activeProgramme}</span>}
         </p>
       </section>
 
       {/* Featured */}
       {featured.length > 0 && (
         <section className="px-6 md:px-12 max-w-6xl mx-auto mb-10">
-          <h2 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-4 flex items-center gap-2">
-            <Award className="w-3.5 h-3.5 text-primary" /> Featured / Most Popular
+          <h2 className="text-xs font-black uppercase tracking-widest text-gray-500 mb-4 flex items-center gap-2">
+            <Award className="w-3.5 h-3.5 text-teal-400" /> Featured / Most Popular
           </h2>
           <div className="grid md:grid-cols-2 gap-4">
             {featured.map(s => (
@@ -519,7 +512,7 @@ export default function Scholarships() {
       {/* Rest */}
       {rest.length > 0 && (
         <section className="px-6 md:px-12 max-w-6xl mx-auto mb-20">
-          <h2 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-4">All Scholarships</h2>
+          <h2 className="text-xs font-black uppercase tracking-widest text-gray-500 mb-4">All Scholarships</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {rest.map(s => (
               <ScholarshipCard key={s.id} s={s} onClick={() => setSelected(s)} />
@@ -529,7 +522,7 @@ export default function Scholarships() {
       )}
 
       {filtered.length === 0 && (
-        <div className="px-6 md:px-12 max-w-6xl mx-auto mb-20 text-center py-24 text-muted-foreground">
+        <div className="px-6 md:px-12 max-w-6xl mx-auto mb-20 text-center py-24 text-gray-600">
           <GraduationCap className="w-12 h-12 mx-auto mb-4 opacity-30" />
           <p className="font-medium">No scholarships match your filter. Try changing the level or type.</p>
         </div>
@@ -537,13 +530,13 @@ export default function Scholarships() {
 
       {/* Detail Modal */}
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setSelected(null)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={() => setSelected(null)}>
           <div
-            className="bg-background border border-border rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl"
+            className="bg-[#0d1a2a] border border-white/[0.1] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl shadow-black/50"
             onClick={e => e.stopPropagation()}
           >
             {/* Modal header */}
-            <div className="p-6 border-b border-border bg-gradient-to-br from-background to-muted/30 sticky top-0 z-10">
+            <div className="p-6 border-b border-white/[0.07] bg-[#0a1520] sticky top-0 z-10">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-4">
                   <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${TYPE_COLORS[selected.type].bg}`}>
@@ -552,53 +545,53 @@ export default function Scholarships() {
                      <GraduationCap className={`w-6 h-6 ${TYPE_COLORS[selected.type].text}`} />}
                   </div>
                   <div>
-                    <h2 className="text-lg font-black tracking-tight leading-tight">{selected.name}</h2>
-                    <p className="text-sm text-muted-foreground mt-0.5">{selected.provider}</p>
+                    <h2 className="text-lg font-black tracking-tight leading-tight text-white">{selected.name}</h2>
+                    <p className="text-sm text-gray-400 mt-0.5">{selected.provider}</p>
                     <div className="flex flex-wrap gap-2 mt-2">
                       <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${TYPE_COLORS[selected.type].bg} ${TYPE_COLORS[selected.type].text} ${TYPE_COLORS[selected.type].border}`}>
                         {selected.type}
                       </span>
                       {selected.level.map(l => (
-                        <span key={l} className="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-muted/60 text-muted-foreground border-border">{l}</span>
+                        <span key={l} className="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-white/5 text-gray-400 border-white/10">{l}</span>
                       ))}
                     </div>
                   </div>
                 </div>
-                <button onClick={() => setSelected(null)} className="text-muted-foreground hover:text-foreground transition-colors shrink-0 mt-1 text-xl leading-none">&times;</button>
+                <button onClick={() => setSelected(null)} className="text-gray-500 hover:text-white transition-colors shrink-0 mt-1 text-xl leading-none">&times;</button>
               </div>
             </div>
 
             {/* Modal body */}
             <div className="p-6 space-y-6">
               <div className="grid grid-cols-2 gap-4">
-                <div className="p-4 bg-primary/5 border border-primary/15 rounded-xl">
+                <div className="p-4 bg-teal-500/5 border border-teal-500/15 rounded-xl">
                   <div className="flex items-center gap-2 mb-1">
-                    <DollarSign className="w-4 h-4 text-primary" />
-                    <span className="text-xs font-bold uppercase tracking-wider text-primary">Amount</span>
+                    <DollarSign className="w-4 h-4 text-teal-400" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-teal-400">Amount</span>
                   </div>
-                  <p className="text-sm font-bold">{selected.amount}</p>
+                  <p className="text-sm font-bold text-white">{selected.amount}</p>
                 </div>
                 <div className="p-4 bg-amber-500/5 border border-amber-500/15 rounded-xl">
                   <div className="flex items-center gap-2 mb-1">
-                    <Clock className="w-4 h-4 text-amber-600" />
-                    <span className="text-xs font-bold uppercase tracking-wider text-amber-600">Deadline</span>
+                    <Clock className="w-4 h-4 text-amber-400" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-amber-400">Deadline</span>
                   </div>
-                  <p className="text-sm font-bold">{selected.deadline}</p>
+                  <p className="text-sm font-bold text-white">{selected.deadline}</p>
                 </div>
               </div>
 
               <div>
-                <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-2">About this Scholarship</h3>
-                <p className="text-sm text-foreground leading-relaxed">{selected.description}</p>
+                <h3 className="text-xs font-black uppercase tracking-widest text-gray-500 mb-2">About this Scholarship</h3>
+                <p className="text-sm text-gray-300 leading-relaxed">{selected.description}</p>
               </div>
 
               <div>
-                <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-3">Eligibility Criteria</h3>
+                <h3 className="text-xs font-black uppercase tracking-widest text-gray-500 mb-3">Eligibility Criteria</h3>
                 <ul className="space-y-2">
                   {selected.eligibility.map((e, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm">
-                      <span className="w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5">{i + 1}</span>
-                      <span className="text-foreground leading-snug">{e}</span>
+                      <span className="w-5 h-5 rounded-full bg-teal-500/10 text-teal-400 flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5">{i + 1}</span>
+                      <span className="text-gray-300 leading-snug">{e}</span>
                     </li>
                   ))}
                 </ul>
@@ -606,10 +599,10 @@ export default function Scholarships() {
 
               {selected.universities && selected.universities.length > 0 && (
                 <div>
-                  <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-3">Applicable Universities</h3>
+                  <h3 className="text-xs font-black uppercase tracking-widest text-gray-500 mb-3">Applicable Universities</h3>
                   <div className="flex flex-wrap gap-2">
                     {selected.universities.map(u => (
-                      <span key={u} className="px-3 py-1 bg-card border border-border rounded-full text-xs font-medium text-foreground">{u}</span>
+                      <span key={u} className="px-3 py-1 bg-white/5 border border-white/[0.07] rounded-full text-xs font-medium text-gray-300">{u}</span>
                     ))}
                   </div>
                 </div>
@@ -617,7 +610,7 @@ export default function Scholarships() {
 
               <div className="pt-2 flex gap-3">
                 <Link href="/assessment" className="flex-1">
-                  <Button className="w-full font-bold">Check My Eligibility with AI →</Button>
+                  <Button className="w-full font-bold bg-teal-500 hover:bg-teal-400 text-black">Check My Eligibility with AI →</Button>
                 </Link>
               </div>
             </div>
@@ -626,14 +619,14 @@ export default function Scholarships() {
       )}
 
       {/* Footer */}
-      <footer className="border-t border-border py-8 px-6 md:px-12 bg-muted/30 flex flex-col md:flex-row justify-between items-center gap-4">
+      <footer className="border-t border-white/[0.07] py-8 px-6 md:px-12 bg-[#070e1a]/50 flex flex-col md:flex-row justify-between items-center gap-4">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-primary to-cyan-500 flex items-center justify-center text-white font-black text-[10px]">P</div>
-          <span className="text-sm font-medium text-muted-foreground">PathAI 360 © 2026</span>
+          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center text-black font-black text-[10px]">P</div>
+          <span className="text-sm font-medium text-gray-500">PathAI 360 © 2026</span>
         </div>
-        <div className="flex gap-6 text-sm font-medium text-muted-foreground">
-          <Link href="/"><span className="hover:text-foreground cursor-pointer">Home</span></Link>
-          <Link href="/universities"><span className="hover:text-foreground cursor-pointer">Universities</span></Link>
+        <div className="flex gap-6 text-sm font-medium text-gray-500">
+          <Link href="/"><span className="hover:text-white cursor-pointer transition-colors">Home</span></Link>
+          <Link href="/universities"><span className="hover:text-white cursor-pointer transition-colors">Universities</span></Link>
         </div>
       </footer>
     </div>
@@ -645,29 +638,29 @@ function ScholarshipCard({ s, onClick, featured }: { s: Scholarship; onClick: ()
   return (
     <div
       onClick={onClick}
-      className={`bg-card border rounded-2xl p-5 cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5 ${featured ? "border-primary/30 shadow-sm shadow-primary/10" : "border-border"}`}
+      className={`bg-[#0d1a2a]/90 backdrop-blur-sm border rounded-2xl p-5 cursor-pointer transition-all hover:shadow-lg hover:-translate-y-0.5 ${featured ? "border-teal-500/30 shadow-sm shadow-teal-500/5" : "border-white/[0.07] hover:border-white/[0.12]"}`}
     >
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1.5 flex-wrap">
             <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${colors.bg} ${colors.text} ${colors.border}`}>{s.type}</span>
-            {featured && <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20">★ Popular</span>}
+            {featured && <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">★ Popular</span>}
           </div>
-          <h3 className="font-bold text-sm leading-snug">{s.name}</h3>
-          <p className="text-xs text-muted-foreground mt-0.5 truncate">{s.provider}</p>
+          <h3 className="font-bold text-sm leading-snug text-white">{s.name}</h3>
+          <p className="text-xs text-gray-500 mt-0.5 truncate">{s.provider}</p>
         </div>
       </div>
-      <p className="text-xs text-muted-foreground leading-relaxed mb-3 line-clamp-2">{s.description}</p>
+      <p className="text-xs text-gray-500 leading-relaxed mb-3 line-clamp-2">{s.description}</p>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <span className={`text-xs font-bold ${colors.text}`}>{s.amount.split(" ")[0] === "Full" ? "Full Funding" : s.amount.length > 30 ? s.amount.substring(0, 30) + "…" : s.amount}</span>
-          <span className="text-xs text-muted-foreground">· {s.deadline}</span>
+          <span className="text-xs text-gray-600">· {s.deadline}</span>
         </div>
-        <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
+        <ExternalLink className="w-3.5 h-3.5 text-gray-600" />
       </div>
       <div className="mt-3 flex flex-wrap gap-1">
         {s.level.map(l => (
-          <span key={l} className="px-2 py-0.5 bg-muted/60 rounded-full text-[10px] font-medium text-muted-foreground">{l}</span>
+          <span key={l} className="px-2 py-0.5 bg-white/5 rounded-full text-[10px] font-medium text-gray-500">{l}</span>
         ))}
       </div>
     </div>
